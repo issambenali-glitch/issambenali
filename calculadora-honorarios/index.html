@@ -2049,6 +2049,8 @@
       var ico = function (e) {
         return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS[EMOJI[e]] || ICONOS.idea) + '</svg>';
       };
+      /* Restar cero no es restar: se muestra sin el signo */
+      var menos = function (n) { return (Math.round(n) === 0 ? '' : '\u2212') + eur.format(n); };
       var dec = function (n) { return n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
 
       /* ══ Tablas oficiales ══════════════════════════════════════════
@@ -2270,11 +2272,11 @@
         var p = f.plus;
 
         $('fPrecio').textContent = eur.format(precio);
-        $('fHon').textContent = '−' + eur.format(esc.total);
-        $('fPlus').textContent = p.cuota === null ? 'sin datos' : '−' + eur.format(f.plusvalia);
-        $('fIrpf').textContent = f.hayIrpf ? '−' + eur.format(f.irpf) : 'sin datos';
-        $('fOtros').textContent = '−' + eur.format(f.gastos);
-        $('fHipoteca').textContent = '−' + eur.format(f.hipoteca);
+        $('fHon').textContent = menos(esc.total);
+        $('fPlus').textContent = p.cuota === null ? 'sin datos' : menos(f.plusvalia);
+        $('fIrpf').textContent = f.hayIrpf ? menos(f.irpf) : 'sin datos';
+        $('fOtros').textContent = menos(f.gastos);
+        $('fHipoteca').textContent = menos(f.hipoteca);
         $('filaHipoteca').style.display = f.hipoteca > 0 ? '' : 'none';
         $('fNeto').textContent = eur.format(f.neto);
         $('fPctNeto').textContent = precio > 0
@@ -2434,13 +2436,13 @@
         /* Cascada */
         $('rPrecio').textContent = eur.format(precio);
         $('rHonEt').textContent = 'Agencia (' + pct(pctEsc) + ' + IVA)';
-        $('rHon').textContent = '−' + eur.format(esc.total);
+        $('rHon').textContent = menos(esc.total);
 
         if (p.cuota === null) {
           $('rPlus').textContent = 'falta dato';
           $('rPlusEt').textContent = 'Plusvalía municipal';
         } else {
-          $('rPlus').textContent = '−' + eur.format(f.plusvalia);
+          $('rPlus').textContent = menos(f.plusvalia);
           $('rPlusEt').textContent = 'Plusvalía municipal' + (p.metodo === 'no sujeta' ? '' : ' (' + p.metodo + ')');
         }
 
@@ -2448,13 +2450,13 @@
           $('rIrpf').textContent = 'falta dato';
           $('rIrpfEt').textContent = 'IRPF de la ganancia';
         } else {
-          $('rIrpf').textContent = '−' + eur.format(f.irpf);
+          $('rIrpf').textContent = menos(f.irpf);
           $('rIrpfEt').textContent = f.propExenta > 0 && f.ganancia > 0 ? 'IRPF (con exención)' : 'IRPF de la ganancia';
         }
 
-        $('rGastos').textContent = '−' + eur.format(f.gastos);
+        $('rGastos').textContent = menos(f.gastos);
         $('rCoste').textContent = eur.format(f.coste);
-        $('rHipoteca').textContent = '−' + eur.format(f.hipoteca);
+        $('rHipoteca').textContent = menos(f.hipoteca);
         $('filaRHipoteca').style.display = f.hipoteca > 0 ? '' : 'none';
 
         /* Cascada visual: del precio de venta a lo que te queda */
@@ -2638,9 +2640,9 @@
           $('cuAhorro' + suf).textContent = eur.format(ahorroR);
           $('cuItpEt' + suf).textContent = 'ITP, el ' +
             (precioR > 0 ? pct(itpR / precioR * 100) : '0 %') + ' del precio';
-          $('cuItp' + suf).textContent = '\u2212' + eur.format(itpR);
-          $('cuGastos' + suf).textContent = '\u2212' + eur.format(gastosR);
-          $('cuCom' + suf).textContent = '\u2212' + eur.format(comR);
+          $('cuItp' + suf).textContent = menos(itpR);
+          $('cuGastos' + suf).textContent = menos(gastosR);
+          $('cuCom' + suf).textContent = menos(comR);
           $('cuEntrada' + suf).textContent = eur.format(entradaR);
           $('cuMultiEt' + suf).textContent = (ltv > 0 && ltv < 100)
             ? 'El banco pone el ' + pct(ltv) + ', as\u00ed que cada euro de entrada compra ' +
@@ -2674,7 +2676,7 @@
         dif = ingresoTuR - ingresoElR;
 
         $('cuHonEtTu').textContent = 'Tus honorarios, ' + pct(pctEsc) + ' + IVA';
-        $('cuHonTu').textContent = '\u2212' + eur.format(honTuR);
+        $('cuHonTu').textContent = menos(honTuR);
         $('cuHonEl').textContent = eur.format(0);
         $('cpIngresoTu').textContent = eur.format(ingresoTuR);
         $('cpIngresoEl').textContent = eur.format(ingresoElR);
