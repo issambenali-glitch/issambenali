@@ -936,6 +936,47 @@
     .comprador .tip.alerta { background: #FFF6E8; border-left-color: #D99A3C; }
     .comprador details.extras { border-top-color: var(--azul-linea); }
     .comprador details.extras summary { color: var(--azul); }
+
+    /* ── Secciones plegables ─────────────────────────────────────
+       La cabecera entera es el interruptor. Al plegar, se esconde
+       todo menos la cabecera y aparece el dato clave a su derecha. */
+    .paso-cab, .lado-cab { cursor: pointer; position: relative; }
+    .paso-cab:focus-visible, .lado-cab:focus-visible { outline: 3px solid var(--naranja); outline-offset: 6px; border-radius: 10px; }
+    .comprador .lado-cab:focus-visible { outline-color: var(--azul); }
+
+    .paso-chevron { margin-left: auto; flex-shrink: 0; display: grid; place-items: center; width: 30px; height: 30px; }
+    .paso-chevron svg {
+      width: 22px; height: 22px; fill: none; stroke: var(--gris-400); stroke-width: 2.2;
+      stroke-linecap: round; stroke-linejoin: round; transition: transform .25s ease;
+    }
+    .comprador .paso-chevron svg { stroke: var(--azul); }
+    .card.plegada .paso-chevron svg { transform: rotate(-90deg); }
+
+    .paso-eco {
+      font-size: 15px; font-weight: 600; color: var(--gris-600); font-variant-numeric: tabular-nums;
+      margin-left: auto; white-space: nowrap; display: none;
+    }
+    .comprador .paso-eco { color: var(--azul-osc); }
+    .card.plegada .paso-eco { display: block; }
+    .card.plegada .paso-eco + .paso-chevron { margin-left: 14px; }
+
+    .card.plegada { padding-top: 22px; padding-bottom: 22px; }
+    .card.plegada > *:not(.paso-cab):not(.lado-cab):not(.lado-et) { display: none; }
+    .card.plegada .paso-cab, .card.plegada .lado-cab { margin-bottom: 0; }
+    .card.plegada .lado-et { margin-bottom: 12px; }
+
+    .guia-plega {
+      font-family: var(--body); font-size: 13.5px; font-weight: 500; color: var(--gris-600);
+      background: transparent; border: 1px solid var(--gris-300); border-radius: 99px;
+      padding: 8px 16px; cursor: pointer; margin-left: 4px;
+    }
+    .guia-plega:hover { border-color: var(--tinta); color: var(--tinta); }
+
+    @media (max-width: 620px) {
+      .paso-eco { font-size: 13.5px; }
+      .card.plegada .paso-cab h2, .card.plegada .lado-cab h2 { font-size: 19px; }
+    }
+    @media print { .card.plegada > * { display: revert !important; } .paso-chevron, .guia-plega { display: none; } }
   </style>
   <script src="/js/cookies-analitica.js" defer></script>
   <script src="/js/whatsapp.js" defer></script>
@@ -965,6 +1006,7 @@
         <a href="#comprador"><span>3</span>El comprador</a>
         <a href="#fiscal"><span>4</span>Impuestos</a>
         <a href="#resumen" class="guia-fin"><span>=</span>Lo que te queda</a>
+        <button type="button" class="guia-plega" id="btnPlegaTodo" aria-pressed="false">Plegar todo</button>
       </nav>
     </header>
 
@@ -975,7 +1017,7 @@
 
         <!-- Precio -->
         <section class="card paso" id="paso-precio">
-          <div class="paso-cab"><span class="paso-n" aria-hidden="true">1</span><h2>Por cuánto la vendes</h2></div>
+          <div class="paso-cab" role="button" tabindex="0" aria-expanded="true" data-plega="paso-precio"><span class="paso-n" aria-hidden="true">1</span><h2>Por cuánto la vendes</h2><span class="paso-eco" id="ecoPrecio"></span><span class="paso-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
           <p class="ayuda">Empieza por el precio al que crees que se cerrará la operación. Si aún no lo
             sabes, deja el que viene puesto y ve moviéndolo.</p>
 
@@ -995,7 +1037,7 @@
 
         <!-- Comparador -->
         <section class="card paso" id="paso-agencia">
-          <div class="paso-cab"><span class="paso-n" aria-hidden="true">2</span><h2>Lo que se lleva la agencia</h2></div>
+          <div class="paso-cab" role="button" tabindex="0" aria-expanded="true" data-plega="paso-agencia"><span class="paso-n" aria-hidden="true">2</span><h2>Lo que se lleva la agencia</h2><span class="paso-eco" id="ecoAgencia"></span><span class="paso-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
           <p class="ayuda">A la izquierda, lo que cobro yo. A la derecha, lo que suele cobrar una agencia
             tradicional en Barcelona. Cambia los porcentajes por los que te hayan ofrecido a ti.</p>
 
@@ -1118,9 +1160,9 @@
         <!-- ═══ EL OTRO LADO DE LA MESA: EL COMPRADOR ═══ -->
         <section class="card paso comprador" id="comprador">
           <span class="lado-et">El otro lado de la mesa</span>
-          <div class="lado-cab">
+          <div class="lado-cab" role="button" tabindex="0" aria-expanded="true" data-plega="comprador">
             <span class="lado-n" aria-hidden="true">3</span>
-            <h2>Cuánto dinero necesita el comprador</h2>
+            <h2>Cuánto dinero necesita el comprador</h2><span class="paso-eco" id="ecoComprador"></span><span class="paso-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
           </div>
           <p class="ayuda">Tu piso no se vende por lo que vale, se vende por lo que alguien puede pagar.
             Y lo que puede pagar no depende de su sueldo, sino del dinero que tiene ahorrado: el banco
@@ -1341,7 +1383,7 @@
         </section>
         <!-- ═══ IMPUESTOS Y GASTOS DE LA VENTA ═══ -->
         <section class="card paso" id="fiscal">
-          <div class="paso-cab"><span class="paso-n" aria-hidden="true">4</span><h2>Hacienda, el ayuntamiento y los gastos</h2></div>
+          <div class="paso-cab" role="button" tabindex="0" aria-expanded="true" data-plega="fiscal"><span class="paso-n" aria-hidden="true">4</span><h2>Hacienda, el ayuntamiento y los gastos</h2><span class="paso-eco" id="ecoFiscal"></span><span class="paso-chevron" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></div>
           <p class="ayuda">Aquí es donde suele estar el recorte grande, y casi nadie lo calcula antes de
             vender. Rellena lo que sepas: lo que dejes en blanco simplemente no se cuenta.</p>
 
@@ -2676,6 +2718,12 @@
         /* El otro lado de la mesa */
         pintarComprador(precio, pctEsc, minimo, tipoIva);
 
+        /* Resumen de cada sección, visible solo cuando está plegada */
+        $('ecoPrecio').textContent = eur.format(precio);
+        $('ecoAgencia').textContent = eur.format(a.total) + ' · ' + eur.format(b.total);
+        $('ecoComprador').textContent = $('cpTotal').textContent;
+        $('ecoFiscal').textContent = eur.format(f.neto);
+
         /* El campo de reinversión solo tiene sentido con la casilla marcada */
         $('campoReinversion').style.display =
           ($('exReinversion').checked && !$('ex65').checked) ? '' : 'none';
@@ -2741,6 +2789,52 @@
           try { document.execCommand('copy'); ok(); } catch (e) { btn.textContent = 'No se pudo copiar'; }
           document.body.removeChild(ta);
         }
+      });
+
+      /* ── Plegar y desplegar secciones ──
+         Pensado para reuniones: se cierra lo ya hablado y la pantalla
+         deja de ser un scroll infinito. */
+      var cabeceras = Array.prototype.slice.call(document.querySelectorAll('[data-plega]'));
+
+      function sincronizarBotonTodo() {
+        var todas = cabeceras.every(function (c) { return c.closest('.card').classList.contains('plegada'); });
+        $('btnPlegaTodo').textContent = todas ? 'Desplegar todo' : 'Plegar todo';
+        $('btnPlegaTodo').setAttribute('aria-pressed', todas ? 'true' : 'false');
+      }
+
+      cabeceras.forEach(function (cab) {
+        var card = cab.closest('.card');
+        function alternar() {
+          var plegada = card.classList.toggle('plegada');
+          cab.setAttribute('aria-expanded', plegada ? 'false' : 'true');
+          sincronizarBotonTodo();
+        }
+        cab.addEventListener('click', alternar);
+        cab.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') { e.preventDefault(); alternar(); }
+        });
+      });
+
+      $('btnPlegaTodo').addEventListener('click', function () {
+        var abrir = cabeceras.every(function (c) { return c.closest('.card').classList.contains('plegada'); });
+        cabeceras.forEach(function (c) {
+          c.closest('.card').classList.toggle('plegada', !abrir);
+          c.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+        });
+        sincronizarBotonTodo();
+      });
+
+      /* Si llegas desde la guía de pasos, esa sección se abre sola */
+      Array.prototype.forEach.call(document.querySelectorAll('.guia a'), function (a) {
+        a.addEventListener('click', function () {
+          var destino = document.querySelector(a.getAttribute('href'));
+          if (destino && destino.classList.contains('plegada')) {
+            destino.classList.remove('plegada');
+            var cab = destino.querySelector('[data-plega]');
+            if (cab) cab.setAttribute('aria-expanded', 'true');
+            sincronizarBotonTodo();
+          }
+        });
       });
 
       calcular();
