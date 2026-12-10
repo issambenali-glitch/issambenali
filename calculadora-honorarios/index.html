@@ -1000,6 +1000,68 @@
     .cp-neto-igual b { color: var(--azul-osc); }
     .cp-neto-igual .mal { color: #A8453A; font-weight: 600; }
     .cp-neto-igual .bien { color: var(--verde); font-weight: 600; }
+
+    /* ── La cuenta, paso a paso ──────────────────────────────────
+       Una resta por línea, con su signo, hasta el precio que puede
+       pagar. Nada que leer: se sigue con el dedo. */
+    .cp-partida {
+      background: var(--papel); border: 1px solid var(--azul-linea); border-radius: 14px;
+      padding: 14px 18px; margin-bottom: 16px;
+    }
+    .cp-partida-et {
+      display: block; font-size: 11px; font-weight: 600; letter-spacing: 1.3px;
+      text-transform: uppercase; color: #6B7A8C; margin-bottom: 8px;
+    }
+    .cp-partida-datos { display: flex; flex-wrap: wrap; gap: 10px 32px; }
+    .cp-partida-datos div { display: flex; align-items: baseline; gap: 9px; }
+    .cp-partida-datos span { font-size: 13.5px; color: #5C6B7D; }
+    .cp-partida-datos b {
+      font-family: var(--display); font-size: 21px; font-weight: 900;
+      color: var(--azul-osc); letter-spacing: -.01em;
+    }
+
+    ol.cuenta { list-style: none; margin: 14px 0 0; padding: 0; }
+    ol.cuenta li {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+      padding: 7px 0; font-size: 14px;
+    }
+    ol.cuenta li span { color: #5C6B7D; }
+    ol.cuenta li b { font-variant-numeric: tabular-nums; white-space: nowrap; font-weight: 600; }
+    ol.cuenta li.resta b { color: #A8453A; }
+    ol.cuenta li.destaca-mal { background: rgba(168,69,58,.07); border-radius: 8px; padding-left: 9px; padding-right: 9px; margin: 0 -9px; }
+    ol.cuenta li.total {
+      border-top: 1px solid var(--azul-linea); margin-top: 3px; padding-top: 10px; font-size: 15px;
+    }
+    ol.cuenta li.total span { color: var(--azul-osc); font-weight: 500; }
+    ol.cuenta li.total b { color: var(--azul-osc); }
+    ol.cuenta li.multi span { font-size: 12.5px; color: #7A8794; font-style: italic; }
+    ol.cuenta li.multi b {
+      font-family: var(--display); font-size: 19px; font-weight: 900; color: var(--azul);
+    }
+    ol.cuenta li.precio {
+      background: var(--azul-suave); border-radius: 10px; padding: 11px 12px; margin: 4px -12px 0;
+      font-size: 15px;
+    }
+    ol.cuenta li.precio span { color: var(--azul-osc); font-weight: 600; }
+    ol.cuenta li.precio b {
+      font-family: var(--display); font-size: 22px; font-weight: 900; color: var(--azul-osc); letter-spacing: -.02em;
+    }
+    .cp-caja.gana ol.cuenta li.precio { background: rgba(47,107,79,.1); }
+    .cp-caja.gana ol.cuenta li.precio span, .cp-caja.gana ol.cuenta li.precio b { color: #245440; }
+    .cp-caja.pierde ol.cuenta li.precio { background: rgba(168,69,58,.09); }
+    .cp-caja.pierde ol.cuenta li.precio span, .cp-caja.pierde ol.cuenta li.precio b { color: #8C3A30; }
+
+    ol.cuenta.final { margin-top: 10px; border-top: 1px dashed var(--azul-linea); padding-top: 4px; }
+    ol.cuenta li.llega { padding-top: 9px; }
+    ol.cuenta li.llega span { font-size: 15px; font-weight: 600; color: var(--tinta); }
+    ol.cuenta li.llega b {
+      font-family: var(--display); font-size: clamp(26px, 3.2vw, 31px); font-weight: 900;
+      letter-spacing: -.02em; color: var(--tinta);
+    }
+    .cp-caja.gana li.llega b { color: var(--verde); }
+    .cp-caja.pierde li.llega b { color: #A8453A; }
+
+    .cp-nota-pie { font-size: 12.5px; line-height: 1.5; color: #7A8794; margin-top: 12px; }
   </style>
   <script src="/js/cookies-analitica.js" defer></script>
   <script src="/js/whatsapp.js" defer></script>
@@ -1264,81 +1326,70 @@
           <!-- El careo -->
           <div class="cp-careo">
             <p class="cp-careo-tit">¿Los honorarios dentro del precio o aparte?</p>
-            <p class="cp-careo-sub">El mismo comprador, con el mismo dinero ahorrado y el mismo banco.
-              Lo único que cambia es si la comisión va metida en el precio que te paga a ti, o si se la
-              cobran a él por separado. Mira quién pone el dinero en cada caso.</p>
+
+            <div class="cp-partida">
+              <span class="cp-partida-et">El mismo comprador en los dos casos</span>
+              <div class="cp-partida-datos">
+                <div><span>Tiene ahorrado</span><b id="cpPartidaAhorro">0 €</b></div>
+                <div><span>Su banco le presta</span><b id="cpPartidaLtv">80 %</b></div>
+              </div>
+            </div>
 
             <div class="cp-dos">
               <div class="cp-caja" id="cpCajaTu">
                 <span class="cp-caja-et">Dentro del precio · los pagas tú</span>
-                <span class="cp-caja-num" id="cpIngresoTu">0 €</span>
-                <span class="cp-caja-pie" id="cpPieTu">—</span>
+                <ol class="cuenta">
+                  <li><span>Lo que tiene ahorrado</span><b id="cuAhorroTu">0 €</b></li>
+                  <li class="resta"><span id="cuItpEtTu">ITP</span><b id="cuItpTu">0 €</b></li>
+                  <li class="resta"><span>Notaría, registro, gestoría y tasación</span><b id="cuGastosTu">0 €</b></li>
+                  <li class="resta"><span>Comisión que paga él</span><b id="cuComTu">0 €</b></li>
+                  <li class="total"><span>Le queda para la entrada</span><b id="cuEntradaTu">0 €</b></li>
+                  <li class="multi"><span id="cuMultiEtTu">El banco pone el resto</span><b id="cuMultiTu">× 5</b></li>
+                  <li class="precio"><span>Puede pagar por tu piso</span><b id="cuPrecioTu">0 €</b></li>
+                </ol>
 
-                <div class="cp-mesa"><span>Le cuesta en total</span><b id="cpMesaTu">0 €</b></div>
-                <p class="cp-mesa-nota" id="cpMesaNotaTu">—</p>
                 <div class="cp-barra" aria-hidden="true">
-                  <div class="cp-seg banco" id="cpBarBancoTu"></div>
                   <div class="cp-seg bolsillo" id="cpBarBolsilloTu"></div>
+                  <div class="cp-seg banco" id="cpBarBancoTu"></div>
                 </div>
                 <div class="cp-barra-leyenda">
+                  <div><span><i style="background:var(--azul-osc)"></i>Su entrada</span><b id="cpBolsilloTu">0 €</b></div>
                   <div><span><i style="background:#7C9BC7"></i>Se lo presta el banco</span><b id="cpBancoTu">0 €</b></div>
-                  <div><span><i style="background:var(--azul-osc)"></i>Lo pone de sus ahorros</span><b id="cpBolsilloTu">0 €</b></div>
                 </div>
 
-                <div class="cp-com">
-                  <div class="cp-com-cab"><span>La comisión</span><b id="cpComTotalTu">0 €</b></div>
-                  <div class="cp-com-barra" aria-hidden="true">
-                    <div class="cp-com-seg banco" id="cpComBarBancoTu"></div>
-                    <div class="cp-com-seg propio" id="cpComBarPropioTu"></div>
-                  </div>
-                  <div class="cp-com-pies">
-                    <div id="cpComFilaBancoTu"><span><i style="background:#7C9BC7"></i>La pone el banco</span><b id="cpComBancoTu">0 €</b></div>
-                    <div><span><i style="background:#1F3350"></i>Sale de su bolsillo</span><b id="cpComPropioTu">0 €</b></div>
-                  </div>
-                </div>
-
-                <div class="cp-quien" id="cpQuienTu">—</div>
-
-                <div class="cp-caja-desglose">
-                  <div class="linea"><span>Te compra por</span><b id="cpPrecioTu">0 €</b></div>
-                  <div class="linea"><span id="cpHonTuEt">Tus honorarios con IVA</span><b id="cpHonTu">0 €</b></div>
-                </div>
+                <ol class="cuenta final">
+                  <li class="resta"><span id="cuHonEtTu">Tus honorarios</span><b id="cuHonTu">0 €</b></li>
+                  <li class="llega"><span>Te llega a ti</span><b id="cpIngresoTu">0 €</b></li>
+                </ol>
+                <p class="cp-nota-pie" id="cpQuienTu">—</p>
               </div>
 
               <div class="cp-caja" id="cpCajaEl">
                 <span class="cp-caja-et">Aparte · los paga él</span>
-                <span class="cp-caja-num" id="cpIngresoEl">0 €</span>
-                <span class="cp-caja-pie" id="cpPieEl">—</span>
+                <ol class="cuenta">
+                  <li><span>Lo que tiene ahorrado</span><b id="cuAhorroEl">0 €</b></li>
+                  <li class="resta"><span id="cuItpEtEl">ITP</span><b id="cuItpEl">0 €</b></li>
+                  <li class="resta"><span>Notaría, registro, gestoría y tasación</span><b id="cuGastosEl">0 €</b></li>
+                  <li class="resta destaca-mal"><span>Comisión que paga él</span><b id="cuComEl">0 €</b></li>
+                  <li class="total"><span>Le queda para la entrada</span><b id="cuEntradaEl">0 €</b></li>
+                  <li class="multi"><span id="cuMultiEtEl">El banco pone el resto</span><b id="cuMultiEl">× 5</b></li>
+                  <li class="precio"><span>Puede pagar por tu piso</span><b id="cuPrecioEl">0 €</b></li>
+                </ol>
 
-                <div class="cp-mesa"><span>Le cuesta en total</span><b id="cpMesaEl">0 €</b></div>
-                <p class="cp-mesa-nota" id="cpMesaNotaEl">—</p>
                 <div class="cp-barra" aria-hidden="true">
-                  <div class="cp-seg banco" id="cpBarBancoEl"></div>
                   <div class="cp-seg bolsillo" id="cpBarBolsilloEl"></div>
+                  <div class="cp-seg banco" id="cpBarBancoEl"></div>
                 </div>
                 <div class="cp-barra-leyenda">
+                  <div><span><i style="background:var(--azul-osc)"></i>Su entrada</span><b id="cpBolsilloEl">0 €</b></div>
                   <div><span><i style="background:#7C9BC7"></i>Se lo presta el banco</span><b id="cpBancoEl">0 €</b></div>
-                  <div><span><i style="background:var(--azul-osc)"></i>Lo pone de sus ahorros</span><b id="cpBolsilloEl">0 €</b></div>
                 </div>
 
-                <div class="cp-com">
-                  <div class="cp-com-cab"><span>La comisión</span><b id="cpComTotalEl">0 €</b></div>
-                  <div class="cp-com-barra" aria-hidden="true">
-                    <div class="cp-com-seg banco" id="cpComBarBancoEl"></div>
-                    <div class="cp-com-seg propio" id="cpComBarPropioEl"></div>
-                  </div>
-                  <div class="cp-com-pies">
-                    <div id="cpComFilaBancoEl"><span><i style="background:#7C9BC7"></i>La pone el banco</span><b id="cpComBancoEl">0 €</b></div>
-                    <div><span><i style="background:#1F3350"></i>Sale de su bolsillo</span><b id="cpComPropioEl">0 €</b></div>
-                  </div>
-                </div>
-
-                <div class="cp-quien" id="cpQuienEl">—</div>
-
-                <div class="cp-caja-desglose">
-                  <div class="linea"><span>Te compra por</span><b id="cpPrecioEl">0 €</b></div>
-                  <div class="linea"><span>Honorarios que paga él</span><b id="cpHonElPaga">0 €</b></div>
-                </div>
+                <ol class="cuenta final">
+                  <li class="resta"><span>Tus honorarios</span><b id="cuHonEl">0 €</b></li>
+                  <li class="llega"><span>Te llega a ti</span><b id="cpIngresoEl">0 €</b></li>
+                </ol>
+                <p class="cp-nota-pie" id="cpQuienEl">—</p>
               </div>
             </div>
 
@@ -1347,7 +1398,6 @@
               <span id="cpVerTxt">—</span>
             </div>
           </div>
-
 
           <!-- «Yo quiero X limpios» -->
           <div class="cp-neto">
@@ -2561,121 +2611,110 @@
         var precioEl = precioMaximo(ahorros, conHon);
 
         var escTu = escenario(precioTu, pctEsc, minimo, tipoIva);
-        var ingresoTu = precioTu - escTu.total;   /* pagas tus honorarios */
-        var ingresoEl = precioEl;                 /* no pagas honorarios, pero el precio baja */
-        var dif = ingresoTu - ingresoEl;
+        var dif;
 
-        $('cpPrecioTu').textContent = eur.format(precioTu);
-        $('cpHonTuEt').textContent = 'Tus honorarios, ' + pct(pctEsc) + ' + IVA';
-        $('cpHonTu').textContent = '−' + eur.format(escTu.total);
-        $('cpIngresoTu').textContent = eur.format(ingresoTu);
-        $('cpPieTu').textContent = 'es lo que te llega antes de impuestos';
+        /* ══ La cuenta del comprador, paso a paso ════════════════
+           Mismo punto de partida en las dos columnas: sus ahorros.
+           Se le va restando lo que el banco no financia, y lo que
+           queda es la entrada. La entrada, multiplicada por el
+           apalancamiento, es el precio que puede pagar. Cuadra con
+           precioMaximo() por construcción. */
+        var multi = ltv >= 100 ? 0 : 100 / (100 - ltv);
 
-        $('cpPrecioEl').textContent = eur.format(precioEl);
-        $('cpIngresoEl').textContent = eur.format(ingresoEl);
-        $('cpPieEl').textContent = 'es lo que te llega antes de impuestos';
+        /* La cuenta se encadena sobre las cifras YA redondeadas: si
+           el vendedor suma a mano lo que ve, le tiene que cuadrar al
+           euro. Si no, pierde la confianza en todo lo dem\u00e1s. */
+        function pintarCuenta(suf, precioCol, comisionCol) {
+          var r = Math.round;
+          var itpR = r(itp(precioCol, perfil));
+          var gastosR = r(gastos);
+          var comR = r(comisionCol);
+          var ahorroR = r(ahorros);
+          var entradaR = ahorroR - itpR - gastosR - comR;
+          var precioR = (ltv > 0 && ltv < 100) ? r(entradaR * multi)
+                      : (ltv <= 0 ? entradaR : r(precioCol));
+          var bancoR = precioR - entradaR;
 
-        /* ── De dónde sale cada euro que pone el comprador ──
-           El banco financia un porcentaje del PRECIO. Lo que va
-           dentro del precio lo financia en esa misma proporción;
-           lo que se cobra aparte sale entero de sus ahorros.       */
-        var honElPaga = precioEl * tasaHon / 100;
-        var bancoTu = precioTu * ltv / 100;
-        var bolsilloTu = (precioTu - bancoTu) + itp(precioTu, perfil) + gastos;
-        var bancoEl = precioEl * ltv / 100;
-        var bolsilloEl = (precioEl - bancoEl) + itp(precioEl, perfil) + gastos + honElPaga;
+          $('cuAhorro' + suf).textContent = eur.format(ahorroR);
+          $('cuItpEt' + suf).textContent = 'ITP, el ' +
+            (precioR > 0 ? pct(itpR / precioR * 100) : '0 %') + ' del precio';
+          $('cuItp' + suf).textContent = '\u2212' + eur.format(itpR);
+          $('cuGastos' + suf).textContent = '\u2212' + eur.format(gastosR);
+          $('cuCom' + suf).textContent = '\u2212' + eur.format(comR);
+          $('cuEntrada' + suf).textContent = eur.format(entradaR);
+          $('cuMultiEt' + suf).textContent = (ltv > 0 && ltv < 100)
+            ? 'El banco pone el ' + pct(ltv) + ', as\u00ed que cada euro de entrada compra ' +
+              multi.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' \u20ac de piso'
+            : (ltv <= 0 ? 'Sin hipoteca: la entrada es el piso entero' : 'El banco lo financia todo');
+          $('cuMulti' + suf).textContent = (ltv > 0 && ltv < 100)
+            ? '\u00d7 ' + multi.toLocaleString('es-ES', { maximumFractionDigits: 1 })
+            : (ltv <= 0 ? '\u00d7 1' : '\u2014');
+          $('cuPrecio' + suf).textContent = eur.format(precioR);
 
-        /* Las dos barras comparten escala: así la de la derecha se ve
-           más corta, que es justo lo que hay que entender. El trozo
-           oscuro, lo que pone el comprador, mide igual en las dos. */
-        var escala = Math.max(bancoTu + bolsilloTu, bancoEl + bolsilloEl, 1);
-        function pintarBarra(suf, banco, bolsillo) {
-          $('cpBarBanco' + suf).style.width = (banco / escala * 100) + '%';
-          $('cpBarBolsillo' + suf).style.width = (bolsillo / escala * 100) + '%';
-          $('cpBanco' + suf).textContent = eur.format(banco);
-          $('cpBolsillo' + suf).textContent = eur.format(bolsillo);
-          $('cpMesa' + suf).textContent = eur.format(banco + bolsillo);
+          $('cpBarBolsillo' + suf).style.width = (entradaR / escalaBarra * 100) + '%';
+          $('cpBarBanco' + suf).style.width = (Math.max(bancoR, 0) / escalaBarra * 100) + '%';
+          $('cpBolsillo' + suf).textContent = eur.format(entradaR);
+          $('cpBanco' + suf).textContent = eur.format(Math.max(bancoR, 0));
+          return precioR;
         }
-        $('cpMesaNotaTu').textContent = 'El piso, el ITP y los gastos de la compra. La comisión ya va ' +
-          'dentro del precio del piso.';
-        $('cpMesaNotaEl').textContent = 'El piso, el ITP, los gastos de la compra y, aparte, la comisión ' +
-          'de la agencia.';
-        pintarBarra('Tu', bancoTu, bolsilloTu);
-        pintarBarra('El', bancoEl, bolsilloEl);
 
-        $('cpHonElPaga').textContent = eur.format(honElPaga);
+        var honElPaga = precioEl * tasaHon / 100;
+        var escalaBarra = Math.max(precioTu, precioEl, 1);
 
-        /* ── La comisión, partida entre banco y bolsillo ──
-           Dentro del precio, la comisión viaja dentro de lo que el
-           banco financia, así que el banco pone su porcentaje de ella
-           aunque quien la pague seas tú. Después de la venta, cobrada
-           aparte, el banco no pone nada. */
-        var comisionTu = escTu.total;
-        var bancoCom = comisionTu * ltv / 100;
-        var propioCom = comisionTu - bancoCom;
-        var escalaCom = Math.max(comisionTu, honElPaga, 1);
+        $('cpPartidaAhorro').textContent = eur.format(ahorros);
+        $('cpPartidaLtv').textContent = pct(ltv) + ' del precio';
 
-        $('cpComTotalTu').textContent = eur.format(comisionTu);
-        $('cpComBarBancoTu').style.width = (bancoCom / escalaCom * 100) + '%';
-        $('cpComBarPropioTu').style.width = (propioCom / escalaCom * 100) + '%';
-        $('cpComBancoTu').textContent = eur.format(bancoCom);
-        $('cpComPropioTu').textContent = eur.format(propioCom);
-        $('cpComFilaBancoTu').className = bancoCom > 0 ? '' : 'cero';
-        $('cpQuienTu').innerHTML = 'La pagas tú, pero viaja dentro del precio que el banco financia: ' +
-          'de cada euro de comisión, el banco pone <b>' + pct(ltv) + '</b>.';
+        var precioTuR = pintarCuenta('Tu', precioTu, 0);
+        var precioElR = pintarCuenta('El', precioEl, honElPaga);
 
-        $('cpComTotalEl').textContent = eur.format(honElPaga);
-        $('cpComBarBancoEl').style.width = '0%';
-        $('cpComBarPropioEl').style.width = (honElPaga / escalaCom * 100) + '%';
-        $('cpComBancoEl').textContent = eur.format(0);
-        $('cpComPropioEl').textContent = eur.format(honElPaga);
-        $('cpComFilaBancoEl').className = 'cero';
-        $('cpQuienEl').innerHTML = 'Se cobra después de la venta y fuera del precio, así que el banco no ' +
-          'financia <b>ni un euro</b>. La pone él entera, en efectivo, el día de la firma.';
+        /* Lo que te llega, encadenado con lo que se ve arriba */
+        var honTuR = Math.round(escenario(precioTuR, pctEsc, minimo, tipoIva).total);
+        var ingresoTuR = precioTuR - honTuR;
+        var ingresoElR = precioElR;
+        dif = ingresoTuR - ingresoElR;
 
+        $('cuHonEtTu').textContent = 'Tus honorarios, ' + pct(pctEsc) + ' + IVA';
+        $('cuHonTu').textContent = '\u2212' + eur.format(honTuR);
+        $('cuHonEl').textContent = eur.format(0);
+        $('cpIngresoTu').textContent = eur.format(ingresoTuR);
+        $('cpIngresoEl').textContent = eur.format(ingresoElR);
+
+        $('cpQuienTu').textContent = 'La comisi\u00f3n va dentro del precio, as\u00ed que \u00e9l no la paga por ' +
+          'separado: la financia con la hipoteca como el resto del piso.';
+        $('cpQuienEl').textContent = 'La comisi\u00f3n se paga fuera del precio, as\u00ed que sale entera de sus ' +
+          'ahorros y le deja menos para la entrada.';
+
+        /* ── Quién gana ── */
         var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
         if (tasaHon <= 0) {
           /* Con un 0 % la columna de la derecha no es otra forma de
-             cobrar: es una agencia que no cobra a nadie. Comparar con
-             eso daría una diferencia falsa, así que la apago entera. */
+             cobrar: es una agencia que no cobra a nadie. */
           cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja apagada';
-          $('cpIngresoEl').textContent = '—';
-          $('cpPieEl').textContent = 'no hay nada que comparar';
-          $('cpPrecioEl').textContent = '—';
-          $('cpHonElPaga').textContent = '—';
-          $('cpMesaEl').textContent = '—';
-          $('cpMesaNotaEl').textContent = '';
-          $('cpBancoEl').textContent = '—';
-          $('cpBolsilloEl').textContent = '—';
-          $('cpBarBancoEl').style.width = '0%';
+          ['cuAhorroEl', 'cuItpEl', 'cuGastosEl', 'cuComEl', 'cuEntradaEl', 'cuMultiEl',
+           'cuPrecioEl', 'cpBolsilloEl', 'cpBancoEl', 'cuHonEl', 'cpIngresoEl'].forEach(function (id) {
+            $(id).textContent = '\u2014';
+          });
           $('cpBarBolsilloEl').style.width = '0%';
-          $('cpComTotalEl').textContent = '—';
-          $('cpComBanco' + 'El').textContent = '—';
-          $('cpComPropioEl').textContent = '—';
-          $('cpComBarPropioEl').style.width = '0%';
-          $('cpComFilaBancoEl').className = '';
-          $('cpQuienEl').innerHTML = 'Sube arriba el porcentaje que la agencia le cobraría a él. ' +
-            'Con un <b>0 %</b> esta columna sería una agencia que no cobra a nadie, que no es otra ' +
-            'forma de cobrar sino ninguna.';
-          $('cpVerNum').textContent = '—';
+          $('cpBarBancoEl').style.width = '0%';
+          $('cpQuienEl').textContent = 'Sube arriba el porcentaje que la agencia le cobrar\u00eda a \u00e9l: con ' +
+            'un 0 % esta columna ser\u00eda una agencia que no cobra a nadie.';
+          $('cpVerNum').textContent = '\u2014';
           $('cpVerTxt').textContent = 'Para comparar, la agencia tiene que cobrar algo en los dos lados. ' +
             'Mueve el deslizador de honorarios al comprador.';
         } else if (Math.abs(dif) < 1 || precio <= 0) {
           cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja';
           $('cpVerNum').textContent = eur.format(0);
-          $('cpVerTxt').textContent = 'Con estas cifras da exactamente lo mismo quién pague los honorarios.';
+          $('cpVerTxt').textContent = 'Con estas cifras da exactamente lo mismo qui\u00e9n pague los honorarios.';
         } else if (dif > 0) {
           cajaTu.className = 'cp-caja gana'; cajaEl.className = 'cp-caja pierde';
           $('cpVerNum').textContent = eur.format(dif);
-          $('cpVerTxt').textContent = 'es lo que pierdes si la agencia le cobra a él en vez de a ti. ' +
-            'Su presupuesto es el mismo: lo que se lleva la agencia de su bolsillo sale de tu precio, ' +
-            'no del aire.';
+          $('cpVerTxt').textContent = 'menos para ti. Mismo comprador y mismos ahorros: lo que se lleva ' +
+            'la agencia de su bolsillo sale de tu precio.';
         } else {
           cajaTu.className = 'cp-caja pierde'; cajaEl.className = 'cp-caja gana';
           $('cpVerNum').textContent = eur.format(Math.abs(dif));
-          $('cpVerTxt').textContent = 'es lo que ganarías si los honorarios se los cobraran a él. ' +
-            'Con estos números concretos le sale a cuenta, normalmente porque tus honorarios son ' +
-            'muy altos o los suyos muy bajos.';
+          $('cpVerTxt').textContent = 'm\u00e1s para ti. Con estos n\u00fameros concretos te sale a cuenta que se ' +
+            'la cobren a \u00e9l, normalmente porque tus honorarios son muy altos o los suyos muy bajos.';
         }
 
         /* ══ «Yo quiero X limpios» ═══════════════════════════════
@@ -2764,15 +2803,6 @@
         var c = [];
         var honReal = precioEl * tasaHon / 100;
         var caida = precioTu - precioEl;
-
-        if (honReal > 100 && caida > 0) {
-          var mult = caida / honReal;
-          c.push(['', '⚖️', 'Cada euro de comisión aparte le quita ' + mult.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' € a tu precio',
-            'Dentro del precio, el banco financia su parte de la comisión. Aparte, no financia ni un euro: ' +
-            'sale toda de los ahorros del comprador, que es justo lo que le limita el precio. Por eso ' +
-            eur.format(honReal) + ' de comisión no te restan ' + eur.format(honReal) + ', sino ' +
-            eur.format(caida) + '.']);
-        }
 
         if (ltv >= 95) {
           c.push(['alerta', '\U0001f3e6', 'Ojo con el 95 % de financiación',
