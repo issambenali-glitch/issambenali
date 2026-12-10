@@ -1062,6 +1062,32 @@
     .cp-caja.pierde li.llega b { color: #A8453A; }
 
     .cp-nota-pie { font-size: 12.5px; line-height: 1.5; color: #7A8794; margin-top: 12px; }
+
+    /* Tarifa unica de la venta */
+    .cp-tarifa {
+      background: var(--papel); border: 1px solid var(--azul-linea); border-radius: 14px;
+      padding: 16px 18px; margin-bottom: 4px;
+    }
+    .cp-tarifa-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .cp-tarifa-cab span { font-size: 14px; font-weight: 600; color: var(--azul-osc); }
+    .cp-tarifa-cab b {
+      font-family: var(--display); font-size: 24px; font-weight: 900; color: var(--azul);
+      letter-spacing: -.01em; white-space: nowrap;
+    }
+    .cp-tarifa .check { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--azul-suave); font-size: 13.5px; }
+    .cp-tarifa .check input { accent-color: var(--azul); }
+
+    .cp-partida-nota { font-size: 12.5px; color: #7A8794; margin: 0 0 10px; line-height: 1.45; }
+
+    /* Frente a tu precio */
+    ol.cuenta li.delta { padding-top: 4px; font-size: 13px; }
+    ol.cuenta li.delta span { color: #7A8794; }
+    ol.cuenta li.delta b { color: #7A8794; }
+    .cp-caja.pierde ol.cuenta li.delta b { color: #A8453A; }
+
+    /* Tres columnas cuando se ensena el doble cobro */
+    .cp-dos.son-tres { grid-template-columns: 1fr 1fr 1fr; }
+    @media (max-width: 1100px) { .cp-dos.son-tres { grid-template-columns: 1fr; } }
   </style>
   <script src="/js/cookies-analitica.js" defer></script>
   <script src="/js/whatsapp.js" defer></script>
@@ -1288,20 +1314,18 @@
             </div>
           </div>
 
-          <div class="campo">
-            <label for="honComprador">Honorarios que la agencia le cobra a él</label>
-            <div class="input">
-              <input class="pct" id="honComprador" type="number" inputmode="decimal" min="0" max="12"
-                step="0.1" value="3">
-              <span class="simbolo der">%</span>
+          <div class="cp-tarifa">
+            <div class="cp-tarifa-cab">
+              <span>Honorarios de la venta</span>
+              <b id="cpTarifa">3 % + IVA</b>
             </div>
-            <div class="slider">
-              <input type="range" id="honCompradorR" min="0" max="12" step="0.1" value="3"
-                aria-label="Porcentaje de honorarios que la agencia cobra al comprador">
-              <div class="topes"><span>0 % · no le cobran</span><span>12 %</span></div>
-            </div>
-            <p class="pista">Más el 21 % de IVA, igual que los tuyos. Es el número que te venden como
-              «a ti no te cuesta nada».</p>
+            <p class="pista">Es lo que cobra la agencia por vender el piso, lo pague quien lo pague. Sale
+              del paso 2, cámbialo ahí si quieres probar otro porcentaje.</p>
+            <label class="check">
+              <input type="checkbox" id="dobleCobro">
+              <span><b>Enseñar el doble cobro.</b> Añade una tercera columna con la agencia cobrando ese
+                mismo porcentaje a las dos partes, a ti y al comprador.</span>
+            </label>
           </div>
 
           <!-- Lo que necesita tener ahorrado -->
@@ -1311,7 +1335,6 @@
               <div class="linea"><span id="cpEntradaEt">Entrada que no cubre el banco</span><b id="cpEntrada">0 €</b></div>
               <div class="linea"><span id="cpItpEt">ITP</span><b id="cpItp">0 €</b></div>
               <div class="linea"><span>Notaría, registro, gestoría y tasación</span><b id="cpGastos">0 €</b></div>
-              <div class="linea" id="cpFilaHon"><span id="cpHonEt">Honorarios de agencia con IVA</span><b id="cpHon">0 €</b></div>
               <div class="linea fuerte"><span>Tiene que tener ahorrado</span><b id="cpTotalLinea">0 €</b></div>
             </div>
             <div class="cp-total">
@@ -1328,7 +1351,8 @@
             <p class="cp-careo-tit">¿Los honorarios dentro del precio o aparte?</p>
 
             <div class="cp-partida">
-              <span class="cp-partida-et">El mismo comprador en los dos casos</span>
+              <span class="cp-partida-et" id="cpPartidaEt">El mismo comprador en los dos casos</span>
+              <p class="cp-partida-nota" id="cpPartidaNota">—</p>
               <div class="cp-partida-datos">
                 <div><span>Tiene ahorrado</span><b id="cpPartidaAhorro">0 €</b></div>
                 <div><span>Su banco le presta</span><b id="cpPartidaLtv">80 %</b></div>
@@ -1346,6 +1370,7 @@
                   <li class="total"><span>Le queda para la entrada</span><b id="cuEntradaTu">0 €</b></li>
                   <li class="multi"><span id="cuMultiEtTu">El banco pone el resto</span><b id="cuMultiTu">× 5</b></li>
                   <li class="precio"><span>Puede pagar por tu piso</span><b id="cuPrecioTu">0 €</b></li>
+                  <li class="delta"><span>Frente a tu precio</span><b id="cuDeltaTu">0 €</b></li>
                 </ol>
 
                 <div class="cp-barra" aria-hidden="true">
@@ -1374,6 +1399,7 @@
                   <li class="total"><span>Le queda para la entrada</span><b id="cuEntradaEl">0 €</b></li>
                   <li class="multi"><span id="cuMultiEtEl">El banco pone el resto</span><b id="cuMultiEl">× 5</b></li>
                   <li class="precio"><span>Puede pagar por tu piso</span><b id="cuPrecioEl">0 €</b></li>
+                  <li class="delta"><span>Frente a tu precio</span><b id="cuDeltaEl">0 €</b></li>
                 </ol>
 
                 <div class="cp-barra" aria-hidden="true">
@@ -1390,6 +1416,36 @@
                   <li class="llega"><span>Te llega a ti</span><b id="cpIngresoEl">0 €</b></li>
                 </ol>
                 <p class="cp-nota-pie" id="cpQuienEl">—</p>
+              </div>
+
+              <div class="cp-caja" id="cpCajaAmbos">
+                <span class="cp-caja-et">A las dos partes</span>
+                <ol class="cuenta">
+                  <li><span>Lo que tiene ahorrado</span><b id="cuAhorroAmbos">0 €</b></li>
+                  <li class="resta"><span id="cuItpEtAmbos">ITP</span><b id="cuItpAmbos">0 €</b></li>
+                  <li class="resta"><span>Notaría, registro, gestoría y tasación</span><b id="cuGastosAmbos">0 €</b></li>
+                  <li class="resta destaca-mal"><span>Comisión que paga él</span><b id="cuComAmbos">0 €</b></li>
+                  <li class="total"><span>Le queda para la entrada</span><b id="cuEntradaAmbos">0 €</b></li>
+                  <li class="multi"><span id="cuMultiEtAmbos">El banco pone el resto</span><b id="cuMultiAmbos">× 5</b></li>
+                  <li class="precio"><span>Puede pagar por tu piso</span><b id="cuPrecioAmbos">0 €</b></li>
+                  <li class="delta"><span>Frente a tu precio</span><b id="cuDeltaAmbos">0 €</b></li>
+                </ol>
+
+                <div class="cp-barra" aria-hidden="true">
+                  <div class="cp-seg bolsillo" id="cpBarBolsilloAmbos"></div>
+                  <div class="cp-seg banco" id="cpBarBancoAmbos"></div>
+                </div>
+                <div class="cp-barra-leyenda">
+                  <div><span><i style="background:var(--azul-osc)"></i>Su entrada</span><b id="cpBolsilloAmbos">0 €</b></div>
+                  <div><span><i style="background:#7C9BC7"></i>Se lo presta el banco</span><b id="cpBancoAmbos">0 €</b></div>
+                </div>
+
+                <ol class="cuenta final">
+                  <li class="resta"><span id="cuHonEtAmbos">Tus honorarios</span><b id="cuHonAmbos">0 €</b></li>
+                  <li class="llega"><span>Te llega a ti</span><b id="cpIngresoAmbos">0 €</b></li>
+                </ol>
+                <p class="cp-nota-pie">La agencia cobra dos veces por la misma venta: tú pagas los tuyos y
+                  él pone los suyos de sus ahorros.</p>
               </div>
             </div>
 
@@ -2096,7 +2152,6 @@
       enlazar('pctB', 'pctBR');
       enlazar('pctSuelo', 'pctSueloR');
       enlazar('ltv', 'ltvR');
-      enlazar('honComprador', 'honCompradorR');
 
       ['minimo', 'iva', 'verQueda', 'precioCompra', 'anioCompra', 'mesCompra', 'vcSuelo',
        'hipoteca', 'gastosCompra', 'mejoras', 'tipoPlusvalia', 'coefManual', 'reinversion',
@@ -2105,7 +2160,7 @@
         $(id).addEventListener('input', calcular);
         $(id).addEventListener('change', calcular);
       });
-      ['exReinversion', 'ex65'].forEach(function (id) {
+      ['exReinversion', 'ex65', 'dobleCobro'].forEach(function (id) {
         $(id).addEventListener('change', calcular);
       });
 
@@ -2577,7 +2632,10 @@
         var perfil = $('perfilItp').value;
         var ltv = Math.min(100, num($('ltv')));
         var gastos = num($('cNotaria')) + num($('cRegistro')) + num($('cGestoria')) + num($('cTasacion'));
-        var tasaHon = num($('honComprador')) * (1 + tipoIva / 100);
+        /* Una sola tarifa para la venta, la del paso 2. Lo que cambia
+           entre columnas es quién la paga, no cuánto se cobra. */
+        var tasaHon = pctEsc * (1 + tipoIva / 100);
+        var doble = $('dobleCobro').checked;
 
         var conHon = { ltv: ltv, perfil: perfil, gastos: gastos, tasaHon: tasaHon };
         var sinHon = { ltv: ltv, perfil: perfil, gastos: gastos, tasaHon: 0 };
@@ -2585,8 +2643,7 @@
         /* ── Lo que necesita para comprar a tu precio ── */
         var entrada = precio * (1 - ltv / 100);
         var cuotaItp = itp(precio, perfil);
-        var honEl = precio * tasaHon / 100;
-        var total = entrada + cuotaItp + gastos + honEl;
+        var total = entrada + cuotaItp + gastos;
 
         $('cpPrecio').textContent = eur.format(precio);
         $('cpEntradaEt').textContent = 'Entrada, el ' + pct(100 - ltv) + ' que no financia el banco';
@@ -2595,13 +2652,11 @@
           (precio > 0 ? ' · ' + pct(cuotaItp / precio * 100) + ' efectivo' : '');
         $('cpItp').textContent = eur.format(cuotaItp);
         $('cpGastos').textContent = eur.format(gastos);
-        $('cpHonEt').textContent = 'Honorarios de agencia, ' + pct(num($('honComprador'))) + ' + IVA';
-        $('cpHon').textContent = eur.format(honEl);
-        $('cpFilaHon').style.display = honEl > 0 ? '' : 'none';
         $('cpTotalLinea').textContent = eur.format(total);
         $('cpTotal').textContent = eur.format(total);
         $('cpTotalPie').textContent = precio > 0
-          ? 'el ' + pct(total / precio * 100) + ' del precio, y de ese dinero el banco no pone nada'
+          ? 'el ' + pct(total / precio * 100) + ' del precio. La comisión no suma aquí: va dentro del ' +
+            'precio que el banco financia'
           : '—';
 
         /* ── El careo: mismo comprador, dos formas de cobrar ── */
@@ -2663,11 +2718,42 @@
         var honElPaga = precioEl * tasaHon / 100;
         var escalaBarra = Math.max(precioTu, precioEl, 1);
 
+        $('cpTarifa').textContent = pct(pctEsc) + ' + IVA';
         $('cpPartidaAhorro').textContent = eur.format(ahorros);
         $('cpPartidaLtv').textContent = pct(ltv) + ' del precio';
+        $('cpPartidaEt').textContent = doble ? 'El mismo comprador en los tres casos'
+                                             : 'El mismo comprador en los dos casos';
+        $('cpPartidaNota').textContent = num($('ahorros')) > 0
+          ? 'Los ahorros que has escrito abajo, en \u00abAfinar los gastos del comprador\u00bb.'
+          : 'Es justo el comprador que llega a tus ' + eur.format(precio) + ': ni uno m\u00e1s rico ni uno ' +
+            'm\u00e1s pobre. Lo mismo que sale en el recuadro de arriba.';
+
+        /* Cobrar a las dos partes no cambia nada para el comprador:
+           su l\u00edmite sigue siendo el mismo. El que cobra dos veces es
+           quien vende. */
+        $('cpCajaAmbos').style.display = doble ? '' : 'none';
+        document.querySelector('.cp-careo .cp-dos').classList.toggle('son-tres', doble);
 
         var precioTuR = pintarCuenta('Tu', precioTu, 0);
         var precioElR = pintarCuenta('El', precioEl, honElPaga);
+        var precioAmbosR = doble ? pintarCuenta('Ambos', precioEl, honElPaga) : 0;
+
+        /* Cu\u00e1nto se aleja cada columna de tu precio de salida */
+        function pintarDelta(suf, precioCol) {
+          var d = Math.round(precioCol - precio);
+          $('cuDelta' + suf).textContent = (d > 0 ? '+' : d < 0 ? '\u2212' : '') + eur.format(Math.abs(d));
+        }
+        pintarDelta('Tu', precioTuR);
+        pintarDelta('El', precioElR);
+        if (doble) pintarDelta('Ambos', precioAmbosR);
+
+        if (doble) {
+          var honAmbosR = Math.round(escenario(precioAmbosR, pctEsc, minimo, tipoIva).total);
+          $('cuHonEtAmbos').textContent = 'Tus honorarios, ' + pct(pctEsc) + ' + IVA';
+          $('cuHonAmbos').textContent = menos(honAmbosR);
+          $('cpIngresoAmbos').textContent = eur.format(precioAmbosR - honAmbosR);
+          $('cpCajaAmbos').className = 'cp-caja pierde';
+        }
 
         /* Lo que te llega, encadenado con lo que se ve arriba */
         var honTuR = Math.round(escenario(precioTuR, pctEsc, minimo, tipoIva).total);
@@ -2683,8 +2769,9 @@
 
         $('cpQuienTu').textContent = 'La comisi\u00f3n va dentro del precio, as\u00ed que \u00e9l no la paga por ' +
           'separado: la financia con la hipoteca como el resto del piso.';
-        $('cpQuienEl').textContent = 'La comisi\u00f3n se paga fuera del precio, as\u00ed que sale entera de sus ' +
-          'ahorros y le deja menos para la entrada.';
+        $('cpQuienEl').textContent = 'Aqu\u00ed empieza el problema: la comisi\u00f3n sale fuera del precio, y el ' +
+          'banco no financia lo que est\u00e1 fuera del precio. Se la come entera de sus ahorros, que es justo ' +
+          'lo que iba a usar para la entrada.';
 
         /* ── Quién gana ── */
         var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
@@ -2935,11 +3022,11 @@
         $('gCancelacion').value = 0; $('gOtros').value = 150;
         $('exReinversion').checked = false; $('ex65').checked = false;
         $('ltv').value = 80; $('ltvR').value = 80;
-        $('honComprador').value = 3; $('honCompradorR').value = 3;
+        $('dobleCobro').checked = false;
         $('perfilItp').value = 'general'; $('ahorros').value = ''; $('netoObjetivo').value = '';
         $('cNotaria').value = 900; $('cRegistro').value = 600;
         $('cGestoria').value = 400; $('cTasacion').value = 350;
-        ['precioR', 'pctAR', 'pctBR', 'pctSueloR', 'ltvR', 'honCompradorR'].forEach(function (id) { pintarRango($(id)); });
+        ['precioR', 'pctAR', 'pctBR', 'pctSueloR', 'ltvR'].forEach(function (id) { pintarRango($(id)); });
         calcular();
       });
 
