@@ -894,6 +894,36 @@
     .cp-caja.apagada .cp-caja-num { color: var(--gris-400); font-size: 24px; }
     .cp-caja.apagada .cp-barra { opacity: .5; }
 
+    /* La comisión, partida entre lo que financia el banco y lo que
+       sale del bolsillo. Es el número que hay que ver de un vistazo. */
+    .cp-com {
+      margin-top: 16px; padding: 14px 15px; border-radius: 12px;
+      background: var(--azul-suave); border: 1px solid var(--azul-linea);
+    }
+    .cp-caja.gana .cp-com { background: rgba(47,107,79,.07); border-color: rgba(47,107,79,.22); }
+    .cp-caja.pierde .cp-com { background: rgba(168,69,58,.06); border-color: rgba(168,69,58,.2); }
+    .cp-com-cab {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      font-size: 12px; font-weight: 600; letter-spacing: .4px; text-transform: uppercase;
+      color: #5C6B7D; margin-bottom: 9px;
+    }
+    .cp-com-cab b { font-size: 15px; letter-spacing: 0; color: var(--azul-osc); font-variant-numeric: tabular-nums; }
+    .cp-caja.gana .cp-com-cab b { color: #245440; }
+    .cp-caja.pierde .cp-com-cab b { color: #8C3A30; }
+    .cp-com-barra {
+      height: 22px; border-radius: 6px; overflow: hidden; display: flex;
+      background: rgba(44,62,88,.10);
+    }
+    .cp-com-seg { height: 100%; transition: width .3s ease; }
+    .cp-com-seg.banco { background: #7C9BC7; }
+    .cp-com-seg.propio { background: #1F3350; }
+    .cp-com-pies { display: grid; gap: 5px; margin-top: 9px; font-size: 12.5px; }
+    .cp-com-pies div { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .cp-com-pies span { color: #5C6B7D; display: flex; align-items: center; gap: 6px; }
+    .cp-com-pies i { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+    .cp-com-pies b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--tinta); }
+    .cp-com-pies .cero b { color: #A8453A; }
+
     .cp-quien {
       margin-top: 12px; padding: 12px 14px; border-radius: 11px;
       background: var(--azul-suave); font-size: 13.5px; line-height: 1.5; color: var(--azul-osc);
@@ -1189,6 +1219,18 @@
                   <div><span><i style="background:var(--azul-osc)"></i>Lo pone él de su bolsillo</span><b id="cpBolsilloTu">0 €</b></div>
                 </div>
 
+                <div class="cp-com">
+                  <div class="cp-com-cab"><span>La comisión</span><b id="cpComTotalTu">0 €</b></div>
+                  <div class="cp-com-barra" aria-hidden="true">
+                    <div class="cp-com-seg banco" id="cpComBarBancoTu"></div>
+                    <div class="cp-com-seg propio" id="cpComBarPropioTu"></div>
+                  </div>
+                  <div class="cp-com-pies">
+                    <div id="cpComFilaBancoTu"><span><i style="background:#7C9BC7"></i>La pone el banco</span><b id="cpComBancoTu">0 €</b></div>
+                    <div><span><i style="background:#1F3350"></i>Sale de su bolsillo</span><b id="cpComPropioTu">0 €</b></div>
+                  </div>
+                </div>
+
                 <div class="cp-quien" id="cpQuienTu">—</div>
 
                 <div class="cp-caja-desglose">
@@ -1210,6 +1252,18 @@
                 <div class="cp-barra-leyenda">
                   <div><span><i style="background:#7C9BC7"></i>Lo pone el banco</span><b id="cpBancoEl">0 €</b></div>
                   <div><span><i style="background:var(--azul-osc)"></i>Lo pone él de su bolsillo</span><b id="cpBolsilloEl">0 €</b></div>
+                </div>
+
+                <div class="cp-com">
+                  <div class="cp-com-cab"><span>La comisión</span><b id="cpComTotalEl">0 €</b></div>
+                  <div class="cp-com-barra" aria-hidden="true">
+                    <div class="cp-com-seg banco" id="cpComBarBancoEl"></div>
+                    <div class="cp-com-seg propio" id="cpComBarPropioEl"></div>
+                  </div>
+                  <div class="cp-com-pies">
+                    <div id="cpComFilaBancoEl"><span><i style="background:#7C9BC7"></i>La pone el banco</span><b id="cpComBancoEl">0 €</b></div>
+                    <div><span><i style="background:#1F3350"></i>Sale de su bolsillo</span><b id="cpComPropioEl">0 €</b></div>
+                  </div>
                 </div>
 
                 <div class="cp-quien" id="cpQuienEl">—</div>
@@ -2433,15 +2487,33 @@
 
         $('cpHonElPaga').textContent = eur.format(honElPaga);
 
-        /* La frase que lo explica todo: cuánto de la comisión acaba
-           pagando el banco en cada caso. */
-        var bancoPagaComision = escTu.total * ltv / 100;
-        $('cpQuienTu').innerHTML = tasaHon > 0
-          ? 'De tu comisión, el banco pone <b>' + eur.format(bancoPagaComision) + '</b>, porque va dentro ' +
-            'del precio que financia.'
-          : 'La comisión va dentro del precio, así que el banco financia su parte.';
-        $('cpQuienEl').innerHTML = 'De su comisión, el banco pone <b>0 €</b>. La paga él entera, en efectivo, ' +
-          'el día de la firma.';
+        /* ── La comisión, partida entre banco y bolsillo ──
+           Dentro del precio, la comisión viaja dentro de lo que el
+           banco financia, así que el banco pone su porcentaje de ella
+           aunque quien la pague seas tú. Después de la venta, cobrada
+           aparte, el banco no pone nada. */
+        var comisionTu = escTu.total;
+        var bancoCom = comisionTu * ltv / 100;
+        var propioCom = comisionTu - bancoCom;
+        var escalaCom = Math.max(comisionTu, honElPaga, 1);
+
+        $('cpComTotalTu').textContent = eur.format(comisionTu);
+        $('cpComBarBancoTu').style.width = (bancoCom / escalaCom * 100) + '%';
+        $('cpComBarPropioTu').style.width = (propioCom / escalaCom * 100) + '%';
+        $('cpComBancoTu').textContent = eur.format(bancoCom);
+        $('cpComPropioTu').textContent = eur.format(propioCom);
+        $('cpComFilaBancoTu').className = bancoCom > 0 ? '' : 'cero';
+        $('cpQuienTu').innerHTML = 'La pagas tú, pero viaja dentro del precio que el banco financia: ' +
+          'de cada euro de comisión, el banco pone <b>' + pct(ltv) + '</b>.';
+
+        $('cpComTotalEl').textContent = eur.format(honElPaga);
+        $('cpComBarBancoEl').style.width = '0%';
+        $('cpComBarPropioEl').style.width = (honElPaga / escalaCom * 100) + '%';
+        $('cpComBancoEl').textContent = eur.format(0);
+        $('cpComPropioEl').textContent = eur.format(honElPaga);
+        $('cpComFilaBancoEl').className = 'cero';
+        $('cpQuienEl').innerHTML = 'Se cobra después de la venta y fuera del precio, así que el banco no ' +
+          'financia <b>ni un euro</b>. La pone él entera, en efectivo, el día de la firma.';
 
         var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
         if (tasaHon <= 0) {
@@ -2458,6 +2530,11 @@
           $('cpBolsilloEl').textContent = '—';
           $('cpBarBancoEl').style.width = '0%';
           $('cpBarBolsilloEl').style.width = '0%';
+          $('cpComTotalEl').textContent = '—';
+          $('cpComBanco' + 'El').textContent = '—';
+          $('cpComPropioEl').textContent = '—';
+          $('cpComBarPropioEl').style.width = '0%';
+          $('cpComFilaBancoEl').className = '';
           $('cpQuienEl').innerHTML = 'Sube arriba el porcentaje que la agencia le cobraría a él. ' +
             'Con un <b>0 %</b> esta columna sería una agencia que no cobra a nadie, que no es otra ' +
             'forma de cobrar sino ninguna.';
