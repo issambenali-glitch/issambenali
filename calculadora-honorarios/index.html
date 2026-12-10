@@ -977,8 +977,10 @@
                 <input id="vcSuelo" type="number" inputmode="numeric" min="0" step="500"
                   placeholder="En tu recibo del IBI">
               </div>
-              <p class="pista">En el recibo del IBI aparece separado del valor de la construcción. Es lo
-                que permite calcular la plusvalía por el método objetivo, que suele salir más barato.</p>
+              <p class="pista">En el recibo del IBI aparece separado del valor de la construcción: copia
+                la línea «valor del suelo», no la cuota que pagas al año. En un piso suele estar entre el
+                10 % y el 30 % del precio de venta. Es lo que permite calcular la plusvalía por el método
+                objetivo, que suele salir más barato.</p>
             </div>
             <div class="campo">
               <label for="hipoteca">Hipoteca pendiente por cancelar</label>
@@ -1725,16 +1727,39 @@
           }
         }
 
-        /* Aviso de datos que faltan */
+        /* Avisos: datos que faltan y datos que no cuadran */
+        var avisos = [];
+
         var faltan = [];
         if (num($('precioCompra')) === 0) faltan.push('el precio al que la compraste');
         if (num($('vcSuelo')) === 0) faltan.push('el valor catastral del suelo');
         if (aniosTenencia() === null) faltan.push('el año de compra');
 
-        $('avisoFiscal').innerHTML = faltan.length === 0 ? '' :
-          '<div class="tip calma"><span class="tip-ico">' + ico('✍️') + '</span><span><b>Faltan datos para el cálculo completo</b>' +
-          'Añade ' + faltan.join(', ').replace(/, ([^,]*)$/, ' y $1') +
-          '. Sin eso no puedo estimar la parte que más pesa. Los tienes en la escritura y en el recibo del IBI.</span></div>';
+        if (faltan.length) {
+          avisos.push('<div class="tip calma"><span class="tip-ico">' + ico('✍️') + '</span><span><b>Faltan datos para el cálculo completo</b>' +
+            'Añade ' + faltan.join(', ').replace(/, ([^,]*)$/, ' y $1') +
+            '. Sin eso no puedo estimar la parte que más pesa. Los tienes en la escritura y en el recibo del IBI.</span></div>');
+        }
+
+        /* El valor catastral del suelo es el dato que más se teclea mal:
+           si está fuera de rango, la plusvalía objetiva sale absurda. */
+        var vcs = num($('vcSuelo'));
+        if (vcs > 0 && precio > 0) {
+          if (vcs < precio * 0.03) {
+            avisos.push('<div class="tip alerta"><span class="tip-ico">' + ico('🔍') + '</span><span>' +
+              '<b>Revisa el valor catastral del suelo</b>' +
+              eur.format(vcs) + ' es muy poco para una venta de ' + eur.format(precio) + ': la plusvalía ' +
+              'objetiva sale casi a cero y no es realista. En un piso suele estar entre el 10 % y el 30 % del ' +
+              'precio de venta. Busca en el recibo del IBI la línea «valor del suelo», no la cuota que pagas.</span></div>');
+          } else if (vcs > precio) {
+            avisos.push('<div class="tip alerta"><span class="tip-ico">' + ico('🔍') + '</span><span>' +
+              '<b>El valor catastral del suelo supera al precio de venta</b>' +
+              'Es muy poco habitual. Comprueba que no has puesto el valor catastral total (suelo más ' +
+              'construcción) en lugar de solo la parte del suelo.</span></div>');
+          }
+        }
+
+        $('avisoFiscal').innerHTML = avisos.join('');
 
         /* Consejos fiscales */
         var t = [];
