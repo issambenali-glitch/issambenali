@@ -738,6 +738,134 @@
       .card, .resumen { box-shadow: none; page-break-inside: avoid; }
       details.extras[open] .cuerpo { display: block; }
     }
+
+    /* ═══════════════════════════════════════════════════════════
+       EL OTRO LADO DE LA MESA · bloque del comprador
+       Paleta propia (azul pizarra) para que se lea de un vistazo
+       que esto ya no es la cuenta del vendedor.
+       ═══════════════════════════════════════════════════════════ */
+    :root {
+      --azul: #2B4C7E;
+      --azul-osc: #1E3A63;
+      --azul-suave: #EDF2F9;
+      --azul-linea: #C9D7E8;
+      --azul-campo: #E2EAF4;
+    }
+
+    .card.comprador {
+      background: var(--azul-suave);
+      box-shadow: 0 1px 0 var(--azul-linea);
+      margin-top: 40px;
+    }
+    .card.comprador::before {
+      content: ''; position: absolute; left: 36px; right: 36px; top: 0;
+      height: 3px; border-radius: 0 0 3px 3px; background: var(--azul);
+    }
+    .comprador .lado-cab {
+      display: flex; align-items: center; gap: 14px; margin-bottom: 8px;
+    }
+    .comprador .lado-ico {
+      flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px;
+      border-radius: 50%; background: var(--azul); color: #fff;
+    }
+    .comprador .lado-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+    .comprador .lado-et {
+      display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: 1.6px;
+      text-transform: uppercase; color: var(--azul); background: var(--papel);
+      border: 1px solid var(--azul-linea); border-radius: 99px; padding: 5px 13px; margin-bottom: 14px;
+    }
+    .comprador h2 { color: var(--azul-osc); }
+    .comprador .ayuda { color: #4A5B70; }
+
+    .comprador .input input, .comprador .input select { background: var(--azul-campo); }
+    .comprador .input input:hover, .comprador .input select:hover { border-color: var(--azul-linea); }
+    .comprador .input input:focus, .comprador .input select:focus { background: var(--papel); border-color: var(--azul); }
+    .comprador .pista { color: #6B7A8C; }
+    .comprador .campo > label { color: var(--azul-osc); }
+
+    .comprador input[type=range]::-webkit-slider-runnable-track {
+      background: linear-gradient(var(--azul), var(--azul)) 0/var(--fill, 50%) 100% no-repeat, var(--azul-linea);
+    }
+    .comprador input[type=range]::-moz-range-track { background: var(--azul-linea); }
+    .comprador input[type=range]::-moz-range-progress { background: var(--azul); }
+    .comprador input[type=range]::-webkit-slider-thumb {
+      background: var(--azul);
+      box-shadow: 0 0 0 1px var(--azul), 0 3px 10px rgba(43, 76, 126, .35);
+    }
+    .comprador input[type=range]::-moz-range-thumb { background: var(--azul); border-color: var(--papel); }
+    .comprador .topes { color: #8294A8; }
+
+    /* Lo que necesita tener ahorrado */
+    .cp-res { display: grid; grid-template-columns: 1fr 268px; gap: 22px; margin-top: 26px; }
+    @media (max-width: 760px) { .cp-res { grid-template-columns: 1fr; } }
+    .cp-lineas { background: var(--papel); border-radius: 16px; padding: 20px 22px; }
+    .cp-lineas .linea { padding: 8px 0; font-size: 14.5px; }
+    .cp-lineas .linea + .linea { border-top: 1px solid var(--azul-suave); }
+    .cp-lineas .linea span:first-child { color: #5C6B7D; }
+    .cp-lineas .linea.fuerte {
+      border-top: 1.5px solid var(--azul-linea); margin-top: 4px; padding-top: 12px; font-size: 16px;
+    }
+    .cp-lineas .linea.fuerte span:first-child { color: var(--azul-osc); font-weight: 600; }
+    .cp-total {
+      background: var(--azul); color: #fff; border-radius: 16px; padding: 24px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .cp-total-et {
+      font-size: 11px; font-weight: 600; letter-spacing: 1.4px; text-transform: uppercase;
+      color: #B9CCE4; margin-bottom: 8px;
+    }
+    .cp-total-num {
+      font-family: var(--display); font-size: clamp(30px, 4vw, 38px); font-weight: 900;
+      line-height: 1.02; letter-spacing: -.02em;
+    }
+    .cp-total-pie { font-size: 13.5px; color: #C7D6E8; margin-top: 8px; line-height: 1.45; }
+
+    /* El careo: quién paga los honorarios */
+    .cp-careo { margin-top: 30px; }
+    .cp-careo-tit { font-size: 15px; font-weight: 600; color: var(--azul-osc); margin-bottom: 4px; }
+    .cp-careo-sub { font-size: 14px; color: #5C6B7D; margin-bottom: 16px; max-width: 64ch; }
+    .cp-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 620px) { .cp-dos { grid-template-columns: 1fr; } }
+    .cp-caja {
+      background: var(--papel); border: 1.5px solid var(--azul-linea);
+      border-radius: 16px; padding: 20px;
+    }
+    .cp-caja.gana { border-color: var(--verde); background: var(--verde-suave); }
+    .cp-caja.pierde { border-color: #E2B4AE; background: #FBEFEC; }
+    .cp-caja-et {
+      font-size: 11.5px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase;
+      color: #6B7A8C; margin-bottom: 10px; display: block;
+    }
+    .cp-caja.gana .cp-caja-et { color: var(--verde); }
+    .cp-caja.pierde .cp-caja-et { color: #A8453A; }
+    .cp-caja-num {
+      font-family: var(--display); font-size: 29px; font-weight: 900;
+      letter-spacing: -.02em; line-height: 1.05; color: var(--tinta);
+    }
+    .cp-caja.gana .cp-caja-num { color: var(--verde); }
+    .cp-caja.pierde .cp-caja-num { color: #A8453A; }
+    .cp-caja-pie { font-size: 13px; color: #5C6B7D; margin-top: 8px; line-height: 1.5; }
+    .cp-caja-desglose { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--azul-linea); }
+    .cp-caja.gana .cp-caja-desglose { border-color: rgba(47,107,79,.3); }
+    .cp-caja.pierde .cp-caja-desglose { border-color: rgba(168,69,58,.25); }
+    .cp-caja-desglose .linea { font-size: 13px; padding: 3px 0; }
+    .cp-caja-desglose .linea span:first-child { color: #5C6B7D; }
+
+    .cp-veredicto {
+      margin-top: 16px; background: var(--azul-osc); color: #fff;
+      border-radius: 16px; padding: 22px 24px;
+      display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px;
+    }
+    .cp-veredicto b {
+      font-family: var(--display); font-size: 27px; font-weight: 900; letter-spacing: -.02em;
+      color: #FFD9A8;
+    }
+    .cp-veredicto span { font-size: 14.5px; flex: 1 1 240px; line-height: 1.5; color: #DCE6F2; }
+
+    .comprador .tip { background: var(--papel); border-left-color: var(--azul); }
+    .comprador .tip.alerta { background: #FFF6E8; border-left-color: #D99A3C; }
+    .comprador details.extras { border-top-color: var(--azul-linea); }
+    .comprador details.extras summary { color: var(--azul); }
   </style>
   <script src="/js/cookies-analitica.js" defer></script>
   <script src="/js/whatsapp.js" defer></script>
@@ -765,6 +893,7 @@
         <a href="#paso-precio"><span>1</span>El precio</a>
         <a href="#paso-agencia"><span>2</span>La agencia</a>
         <a href="#fiscal"><span>3</span>Impuestos</a>
+        <a href="#comprador"><span>4</span>El comprador</a>
         <a href="#resumen" class="guia-fin"><span>=</span>Lo que te queda</a>
       </nav>
     </header>
@@ -1175,6 +1304,181 @@
             </div>
           </details>
         </section>
+
+        <!-- ═══ EL OTRO LADO DE LA MESA: EL COMPRADOR ═══ -->
+        <section class="card comprador" id="comprador">
+          <span class="lado-et">El otro lado de la mesa</span>
+          <div class="lado-cab">
+            <span class="lado-ico" aria-hidden="true">
+              <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></svg>
+            </span>
+            <h2>Cuánto dinero necesita el comprador</h2>
+          </div>
+          <p class="ayuda">Tu piso no se vende por lo que vale, se vende por lo que alguien puede pagar.
+            Y lo que puede pagar no depende de su sueldo, sino del dinero que tiene ahorrado: el banco
+            financia el piso, pero no financia ni los impuestos ni los honorarios.</p>
+
+          <div class="dos">
+            <div class="campo">
+              <label for="ltv">Lo que le financia el banco</label>
+              <div class="input">
+                <input class="pct" id="ltv" type="number" inputmode="decimal" min="0" max="100" step="1"
+                  value="80">
+                <span class="simbolo der">%</span>
+              </div>
+              <div class="slider">
+                <input type="range" id="ltvR" min="0" max="100" step="5" value="80"
+                  aria-label="Porcentaje del precio que financia el banco">
+                <div class="topes"><span>0 % · al contado</span><span>100 %</span></div>
+              </div>
+              <p class="pista">Lo habitual es el 80 % del precio de compra o de la tasación, la menor de
+                las dos. El resto lo pone el comprador de su bolsillo.</p>
+            </div>
+
+            <div class="campo">
+              <label for="perfilItp">Quién compra (decide el ITP)</label>
+              <div class="input">
+                <select id="perfilItp">
+                  <option value="general">Comprador general · 10 % a 13 % por tramos</option>
+                  <option value="joven">Hasta 35 años, vivienda habitual · 5 %</option>
+                  <option value="familia">Familia numerosa o monoparental · 5 %</option>
+                  <option value="discapacidad">Discapacidad del 65 % o más · 5 %</option>
+                  <option value="vpo">Vivienda de protección oficial · 7 %</option>
+                </select>
+              </div>
+              <p class="pista" id="pistaItp">Tipos de Cataluña. Los reducidos exigen vivienda habitual y
+                una base imponible familiar de 36.000 € o menos.</p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="honComprador">Honorarios que la agencia le cobra a él</label>
+            <div class="input">
+              <input class="pct" id="honComprador" type="number" inputmode="decimal" min="0" max="12"
+                step="0.1" value="3">
+              <span class="simbolo der">%</span>
+            </div>
+            <div class="slider">
+              <input type="range" id="honCompradorR" min="0" max="12" step="0.1" value="3"
+                aria-label="Porcentaje de honorarios que la agencia cobra al comprador">
+              <div class="topes"><span>0 % · no le cobran</span><span>12 %</span></div>
+            </div>
+            <p class="pista">Más el 21 % de IVA, igual que los tuyos. Es el número que te venden como
+              «a ti no te cuesta nada».</p>
+          </div>
+
+          <!-- Lo que necesita tener ahorrado -->
+          <div class="cp-res">
+            <div class="cp-lineas">
+              <div class="linea"><span>Precio de tu piso</span><b id="cpPrecio">0 €</b></div>
+              <div class="linea"><span id="cpEntradaEt">Entrada que no cubre el banco</span><b id="cpEntrada">0 €</b></div>
+              <div class="linea"><span id="cpItpEt">ITP</span><b id="cpItp">0 €</b></div>
+              <div class="linea"><span>Notaría, registro, gestoría y tasación</span><b id="cpGastos">0 €</b></div>
+              <div class="linea" id="cpFilaHon"><span id="cpHonEt">Honorarios de agencia con IVA</span><b id="cpHon">0 €</b></div>
+              <div class="linea fuerte"><span>Tiene que tener ahorrado</span><b id="cpTotalLinea">0 €</b></div>
+            </div>
+            <div class="cp-total">
+              <span class="cp-total-et">Dinero encima de la mesa</span>
+              <span class="cp-total-num" id="cpTotal">0 €</span>
+              <span class="cp-total-pie" id="cpTotalPie">—</span>
+            </div>
+          </div>
+
+          <div id="cpAvisos"></div>
+
+          <!-- El careo -->
+          <div class="cp-careo">
+            <p class="cp-careo-tit">Entonces, ¿quién sale ganando si los honorarios se los cobran a él?</p>
+            <p class="cp-careo-sub">Mismo comprador, mismos ahorros, mismo banco. Lo único que cambia es
+              a quién le pasa la factura la agencia. A la izquierda, la cuenta que te hacen creer; a la
+              derecha, la que acaba pasando.</p>
+
+            <div class="cp-dos">
+              <div class="cp-caja" id="cpCajaTu">
+                <span class="cp-caja-et">Los honorarios los pagas tú</span>
+                <span class="cp-caja-num" id="cpIngresoTu">0 €</span>
+                <span class="cp-caja-pie" id="cpPieTu">—</span>
+                <div class="cp-caja-desglose">
+                  <div class="linea"><span>Te compra por</span><b id="cpPrecioTu">0 €</b></div>
+                  <div class="linea"><span id="cpHonTuEt">Tus honorarios con IVA</span><b id="cpHonTu">0 €</b></div>
+                </div>
+              </div>
+
+              <div class="cp-caja" id="cpCajaEl">
+                <span class="cp-caja-et">Los honorarios los paga él</span>
+                <span class="cp-caja-num" id="cpIngresoEl">0 €</span>
+                <span class="cp-caja-pie" id="cpPieEl">—</span>
+                <div class="cp-caja-desglose">
+                  <div class="linea"><span>Te compra por</span><b id="cpPrecioEl">0 €</b></div>
+                  <div class="linea"><span>Tus honorarios</span><b>0 €</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cp-veredicto" id="cpVeredicto">
+              <b id="cpVerNum">0 €</b>
+              <span id="cpVerTxt">—</span>
+            </div>
+          </div>
+
+          <div id="cpConsejos"></div>
+
+          <details class="extras">
+            <summary>Afinar los gastos del comprador</summary>
+            <div class="cuerpo">
+              <p class="pista" style="margin-bottom:16px">Desde la Ley 5/2019, los gastos de constituir la
+                hipoteca (notaría, registro, gestoría y el impuesto de actos jurídicos documentados) los
+                paga el banco. Al comprador solo le queda la tasación y, si la pide, la copia de la
+                escritura del préstamo.</p>
+
+              <div class="dos">
+                <div class="campo">
+                  <label for="cNotaria">Notaría de la compraventa</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cNotaria" type="number" inputmode="numeric" min="0" step="50" value="900">
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cRegistro">Registro de la propiedad</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cRegistro" type="number" inputmode="numeric" min="0" step="50" value="600">
+                  </div>
+                </div>
+              </div>
+
+              <div class="dos">
+                <div class="campo">
+                  <label for="cGestoria">Gestoría de la compraventa</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cGestoria" type="number" inputmode="numeric" min="0" step="50" value="400">
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cTasacion">Tasación para el banco</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cTasacion" type="number" inputmode="numeric" min="0" step="25" value="350">
+                  </div>
+                </div>
+              </div>
+
+              <div class="campo">
+                <label for="ahorros">Ahorros del comprador</label>
+                <div class="input">
+                  <span class="simbolo">€</span>
+                  <input id="ahorros" type="number" inputmode="numeric" min="0" step="1000"
+                    placeholder="Justo lo que necesita para tu precio">
+                </div>
+                <p class="pista">Si lo dejas vacío, uso el comprador que llega justo a tu precio cuando
+                  nadie le cobra honorarios. Escribe otra cifra para ver qué pasa con un comprador con
+                  más o menos fondo.</p>
+              </div>
+            </div>
+          </details>
+        </section>
       </main>
 
       <!-- ═══ LATERAL ═══ -->
@@ -1450,10 +1754,14 @@
         ok: '<path d="M22 11.1V12a10 10 0 1 1-5.9-9.1M22 4 12 14l-3-3"/>',
         edificio: '<path d="M3 21h18M5 21V10m14 11V10M9 21v-7m6 7v-7M2 10l10-7 10 7"/>',
         lupa: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
-        baja: '<path d="m22 17-8.5-8.5-5 5L2 7m20 10h-6m6 0v-6"/>'
+        baja: '<path d="m22 17-8.5-8.5-5 5L2 7m20 10h-6m6 0v-6"/>',
+        balanza: '<path d="M12 3v18m-7-3h14M5 7h14M7 7l-3 7h6ZM17 7l-3 7h6Z"/>',
+        brujula: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5Z"/>'
       };
       var EMOJI = { '⚠️': 'alerta', '📊': 'alerta', '💡': 'idea', '🔎': 'lupa', '📝': 'nota', '✍️': 'nota',
-        '🏛️': 'edificio', '✅': 'ok', '🧾': 'nota', '📉': 'baja', '📜': 'nota' };
+        '🏛️': 'edificio', '✅': 'ok', '🧾': 'nota', '📉': 'baja', '📜': 'nota',
+        '🔍': 'lupa', '⚖️': 'balanza', '🏦': 'edificio', '💶': 'idea',
+        '🧭': 'brujula', '📋': 'nota' };
       var ico = function (e) {
         return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONOS[EMOJI[e]] || ICONOS.idea) + '</svg>';
       };
@@ -1501,10 +1809,13 @@
       enlazar('pctA', 'pctAR');
       enlazar('pctB', 'pctBR');
       enlazar('pctSuelo', 'pctSueloR');
+      enlazar('ltv', 'ltvR');
+      enlazar('honComprador', 'honCompradorR');
 
       ['minimo', 'iva', 'verQueda', 'precioCompra', 'anioCompra', 'mesCompra', 'vcSuelo',
        'hipoteca', 'gastosCompra', 'mejoras', 'tipoPlusvalia', 'coefManual', 'reinversion',
-       'gNotaria', 'gCertificados', 'gGestoria', 'gCancelacion', 'gOtros'].forEach(function (id) {
+       'gNotaria', 'gCertificados', 'gGestoria', 'gCancelacion', 'gOtros',
+       'perfilItp', 'cNotaria', 'cRegistro', 'cGestoria', 'cTasacion', 'ahorros'].forEach(function (id) {
         $(id).addEventListener('input', calcular);
         $(id).addEventListener('change', calcular);
       });
@@ -1922,6 +2233,192 @@
       }
 
       /* ══ Recalcular todo ══════════════════════════════════════════ */
+      /* ══════════════════════════════════════════════════════════
+         EL OTRO LADO DE LA MESA · el comprador
+
+         ITP de Cataluña vigente desde el 27/06/2025 (Decret llei
+         5/2025, arts. 641-1 y ss. del Codi tributari de Catalunya).
+         La escala general es progresiva: cada tramo tributa a su
+         tipo, no se aplica el más alto sobre todo el precio.
+         ══════════════════════════════════════════════════════════ */
+      var ITP_TRAMOS = [[600000, 10], [900000, 11], [1500000, 12], [Infinity, 13]];
+      var ITP_PERFILES = {
+        general: { tipo: null, et: 'ITP general, por tramos' },
+        joven: { tipo: 5, et: 'ITP reducido, hasta 35 años' },
+        familia: { tipo: 5, et: 'ITP reducido, familia numerosa o monoparental' },
+        discapacidad: { tipo: 5, et: 'ITP reducido, discapacidad del 65 % o más' },
+        vpo: { tipo: 7, et: 'ITP de vivienda protegida' }
+      };
+
+      function itp(base, perfil) {
+        if (base <= 0) return 0;
+        var p = ITP_PERFILES[perfil] || ITP_PERFILES.general;
+        if (p.tipo !== null) return base * p.tipo / 100;
+        var cuota = 0, previo = 0;
+        for (var i = 0; i < ITP_TRAMOS.length && base > previo; i++) {
+          var techo = ITP_TRAMOS[i][0];
+          cuota += (Math.min(base, techo) - previo) * ITP_TRAMOS[i][1] / 100;
+          previo = techo;
+        }
+        return cuota;
+      }
+
+      /* Dinero que el comprador tiene que poner de su bolsillo
+         para cerrar una compra de `precio`. */
+      function efectivoComprador(precio, o) {
+        if (precio <= 0) return o.gastos;
+        return precio * (1 - o.ltv / 100)        /* entrada */
+             + itp(precio, o.perfil)             /* impuesto */
+             + o.gastos                          /* notaría, registro, gestoría, tasación */
+             + precio * o.tasaHon / 100;         /* honorarios que le cobran a él, con IVA */
+      }
+
+      /* Precio máximo que alcanza con unos ahorros dados.
+         efectivoComprador crece con el precio, así que basta
+         con una búsqueda binaria. */
+      function precioMaximo(ahorros, o) {
+        if (ahorros <= o.gastos) return 0;
+        var lo = 0, hi = 50000000;
+        if (efectivoComprador(hi, o) < ahorros) return hi;
+        for (var i = 0; i < 60; i++) {
+          var mid = (lo + hi) / 2;
+          if (efectivoComprador(mid, o) > ahorros) hi = mid; else lo = mid;
+        }
+        return lo;
+      }
+
+      function pintarComprador(precio, pctEsc, minimo, tipoIva) {
+        var perfil = $('perfilItp').value;
+        var ltv = Math.min(100, num($('ltv')));
+        var gastos = num($('cNotaria')) + num($('cRegistro')) + num($('cGestoria')) + num($('cTasacion'));
+        var tasaHon = num($('honComprador')) * (1 + tipoIva / 100);
+
+        var conHon = { ltv: ltv, perfil: perfil, gastos: gastos, tasaHon: tasaHon };
+        var sinHon = { ltv: ltv, perfil: perfil, gastos: gastos, tasaHon: 0 };
+
+        /* ── Lo que necesita para comprar a tu precio ── */
+        var entrada = precio * (1 - ltv / 100);
+        var cuotaItp = itp(precio, perfil);
+        var honEl = precio * tasaHon / 100;
+        var total = entrada + cuotaItp + gastos + honEl;
+
+        $('cpPrecio').textContent = eur.format(precio);
+        $('cpEntradaEt').textContent = 'Entrada, el ' + pct(100 - ltv) + ' que no financia el banco';
+        $('cpEntrada').textContent = eur.format(entrada);
+        $('cpItpEt').textContent = ITP_PERFILES[perfil].et +
+          (precio > 0 ? ' · ' + pct(cuotaItp / precio * 100) + ' efectivo' : '');
+        $('cpItp').textContent = eur.format(cuotaItp);
+        $('cpGastos').textContent = eur.format(gastos);
+        $('cpHonEt').textContent = 'Honorarios de agencia, ' + pct(num($('honComprador'))) + ' + IVA';
+        $('cpHon').textContent = eur.format(honEl);
+        $('cpFilaHon').style.display = honEl > 0 ? '' : 'none';
+        $('cpTotalLinea').textContent = eur.format(total);
+        $('cpTotal').textContent = eur.format(total);
+        $('cpTotalPie').textContent = precio > 0
+          ? 'el ' + pct(total / precio * 100) + ' del precio, y de ese dinero el banco no pone nada'
+          : '—';
+
+        /* ── El careo: mismo comprador, dos formas de cobrar ── */
+        var ahorrosManual = num($('ahorros'));
+        var ahorros = ahorrosManual > 0 ? ahorrosManual : efectivoComprador(precio, sinHon);
+        $('ahorros').placeholder = eur.format(efectivoComprador(precio, sinHon));
+
+        var precioTu = precioMaximo(ahorros, sinHon);
+        var precioEl = precioMaximo(ahorros, conHon);
+
+        var escTu = escenario(precioTu, pctEsc, minimo, tipoIva);
+        var ingresoTu = precioTu - escTu.total;   /* pagas tus honorarios */
+        var ingresoEl = precioEl;                 /* no pagas honorarios, pero el precio baja */
+        var dif = ingresoTu - ingresoEl;
+
+        $('cpPrecioTu').textContent = eur.format(precioTu);
+        $('cpHonTuEt').textContent = 'Tus honorarios, ' + pct(pctEsc) + ' + IVA';
+        $('cpHonTu').textContent = '−' + eur.format(escTu.total);
+        $('cpIngresoTu').textContent = eur.format(ingresoTu);
+        $('cpPieTu').textContent = 'es lo que te llega antes de impuestos';
+
+        $('cpPrecioEl').textContent = eur.format(precioEl);
+        $('cpIngresoEl').textContent = eur.format(ingresoEl);
+        $('cpPieEl').textContent = 'es lo que te llega antes de impuestos';
+
+        var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
+        if (tasaHon <= 0) {
+          /* Sin honorarios al comprador no hay nada que comparar:
+             la caja de la derecha sería una agencia que trabaja gratis. */
+          cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja';
+          $('cpVerNum').textContent = '—';
+          $('cpVerTxt').textContent = 'Pon arriba el porcentaje que la agencia le cobraría a él y verás ' +
+            'la comparación. Con un 0 % la caja de la derecha sería una agencia que trabaja gratis.';
+        } else if (Math.abs(dif) < 1 || precio <= 0) {
+          cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja';
+          $('cpVerNum').textContent = eur.format(0);
+          $('cpVerTxt').textContent = 'Con estas cifras da exactamente lo mismo quién pague los honorarios.';
+        } else if (dif > 0) {
+          cajaTu.className = 'cp-caja gana'; cajaEl.className = 'cp-caja pierde';
+          $('cpVerNum').textContent = eur.format(dif);
+          $('cpVerTxt').textContent = 'es lo que pierdes si la agencia le cobra a él en vez de a ti. ' +
+            'Su presupuesto es el mismo: lo que se lleva la agencia de su bolsillo sale de tu precio, ' +
+            'no del aire.';
+        } else {
+          cajaTu.className = 'cp-caja pierde'; cajaEl.className = 'cp-caja gana';
+          $('cpVerNum').textContent = eur.format(Math.abs(dif));
+          $('cpVerTxt').textContent = 'es lo que ganarías si los honorarios se los cobraran a él. ' +
+            'Con estos números concretos le sale a cuenta, normalmente porque tus honorarios son ' +
+            'muy altos o los suyos muy bajos.';
+        }
+
+        /* ── Consejos ── */
+        var c = [];
+        var honReal = precioEl * tasaHon / 100;
+        var caida = precioTu - precioEl;
+
+        if (honReal > 100 && caida > 0) {
+          var mult = caida / honReal;
+          c.push(['', '⚖️', 'Cada euro de honorarios le quita ' + mult.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' € a tu precio',
+            'El banco financia el piso, pero no los honorarios ni los impuestos: eso sale entero de sus ahorros. ' +
+            'Por eso ' + eur.format(honReal) + ' de comisión no le restan ' + eur.format(honReal) +
+            ' a lo que puede pagarte, sino ' + eur.format(caida) + '.']);
+        }
+
+        if (ltv >= 95) {
+          c.push(['alerta', '\U0001f3e6', 'Ojo con el 95 % de financiación',
+            'Los bancos financian el 80 % del precio o de la tasación, la menor de las dos, salvo perfiles ' +
+            'muy concretos o pisos de su propia cartera. Por encima de ahí el cálculo es optimista.']);
+        } else if (ltv === 0) {
+          c.push(['', '\U0001f4b6', 'Comprador al contado',
+            'Sin hipoteca el golpe es menor, porque no hay entrada que multiplique el efecto. Aun así la ' +
+            'comisión sigue saliendo de su presupuesto total: lo que paga a la agencia no te lo paga a ti.']);
+        }
+
+        if (perfil !== 'general') {
+          c.push(['calma', '\U0001f4cb', 'El ITP reducido hay que acreditarlo',
+            ITP_PERFILES[perfil].et + ' exige vivienda habitual y una base imponible familiar que no pase ' +
+            'de 36.000 €, con los límites ampliados por hijo en familias numerosas y monoparentales. Si no ' +
+            'se cumple, vuelve al tipo general.']);
+        }
+
+        c.push(['calma', '\U0001f9ed', 'Dónde deja de valer este cálculo',
+          'Esto vale para el comprador que compra hasta donde le llegan los ahorros, que es la mayoría. ' +
+          'Quien va sobrado de dinero no baja el precio euro por euro, pero sí mira el coste total de la ' +
+          'operación, así que la comisión le sigue pesando a la hora de ofertar. Y el ITP se calcula sobre ' +
+          'el valor de referencia del catastro cuando este supera al precio pactado.']);
+
+        $('cpConsejos').innerHTML = c.slice(0, 3).map(function (x) {
+          return '<div class="tip ' + x[0] + '"><span class="tip-ico">' + ico(x[1]) + '</span><span><b>' +
+            x[2] + '</b>' + x[3] + '</span></div>';
+        }).join('');
+
+        /* ── Avisos de datos raros ── */
+        var av = [];
+        if (ahorrosManual > 0 && precioEl <= 0) {
+          av.push('<div class="tip alerta"><span class="tip-ico">' + ico('⚠️') + '</span><span>' +
+            '<b>Con esos ahorros no llega a ninguna compra</b>' +
+            'Solo los gastos fijos de notaría, registro, gestoría y tasación suman ' + eur.format(gastos) +
+            '. Sube la cifra o deja el campo vacío para que la calcule yo.</span></div>');
+        }
+        $('cpAvisos').innerHTML = av.join('');
+      }
+
       function calcular() {
         var precio = num($('precio'));
         var pA = num($('pctA'));
@@ -1983,6 +2480,9 @@
         var difNeto = otro.total - esc.total;
         pintarResumen(precio, f, esc, pctEsc, difNeto);
 
+        /* El otro lado de la mesa */
+        pintarComprador(precio, pctEsc, minimo, tipoIva);
+
         /* El campo de reinversión solo tiene sentido con la casilla marcada */
         $('campoReinversion').style.display =
           ($('exReinversion').checked && !$('ex65').checked) ? '' : 'none';
@@ -2002,7 +2502,12 @@
         $('gNotaria').value = 400; $('gCertificados').value = 250; $('gGestoria').value = 150;
         $('gCancelacion').value = 0; $('gOtros').value = 150;
         $('exReinversion').checked = false; $('ex65').checked = false;
-        ['precioR', 'pctAR', 'pctBR', 'pctSueloR'].forEach(function (id) { pintarRango($(id)); });
+        $('ltv').value = 80; $('ltvR').value = 80;
+        $('honComprador').value = 3; $('honCompradorR').value = 3;
+        $('perfilItp').value = 'general'; $('ahorros').value = '';
+        $('cNotaria').value = 900; $('cRegistro').value = 600;
+        $('cGestoria').value = 400; $('cTasacion').value = 350;
+        ['precioR', 'pctAR', 'pctBR', 'pctSueloR', 'ltvR', 'honCompradorR'].forEach(function (id) { pintarRango($(id)); });
         calcular();
       });
 
