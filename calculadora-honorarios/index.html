@@ -869,9 +869,16 @@
     .card.comprador.paso:not(:last-child)::after { background: var(--azul-linea); }
 
     /* Barras: de dónde sale cada euro que pone el comprador */
+    .cp-mesa {
+      display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+      margin-top: 18px; font-size: 13px; color: #5C6B7D;
+    }
+    .cp-mesa b { font-size: 15px; color: var(--azul-osc); font-variant-numeric: tabular-nums; }
+    .cp-caja.gana .cp-mesa b { color: #245440; }
+    .cp-caja.pierde .cp-mesa b { color: #8C3A30; }
     .cp-barra {
       height: 30px; border-radius: 8px; overflow: hidden; display: flex;
-      background: var(--azul-linea); margin: 16px 0 10px;
+      background: var(--azul-linea); margin: 7px 0 10px;
     }
     .cp-seg { height: 100%; transition: width .3s ease; }
     .cp-seg.banco { background: #7C9BC7; }
@@ -1168,6 +1175,7 @@
                 <span class="cp-caja-num" id="cpIngresoTu">0 €</span>
                 <span class="cp-caja-pie" id="cpPieTu">—</span>
 
+                <div class="cp-mesa"><span>Encima de la mesa</span><b id="cpMesaTu">0 €</b></div>
                 <div class="cp-barra" aria-hidden="true">
                   <div class="cp-seg banco" id="cpBarBancoTu"></div>
                   <div class="cp-seg bolsillo" id="cpBarBolsilloTu"></div>
@@ -1190,6 +1198,7 @@
                 <span class="cp-caja-num" id="cpIngresoEl">0 €</span>
                 <span class="cp-caja-pie" id="cpPieEl">—</span>
 
+                <div class="cp-mesa"><span>Encima de la mesa</span><b id="cpMesaEl">0 €</b></div>
                 <div class="cp-barra" aria-hidden="true">
                   <div class="cp-seg banco" id="cpBarBancoEl"></div>
                   <div class="cp-seg bolsillo" id="cpBarBolsilloEl"></div>
@@ -2404,13 +2413,16 @@
         var bancoEl = precioEl * ltv / 100;
         var bolsilloEl = (precioEl - bancoEl) + itp(precioEl, perfil) + gastos + honElPaga;
 
+        /* Las dos barras comparten escala: así la de la derecha se ve
+           más corta, que es justo lo que hay que entender. El trozo
+           oscuro, lo que pone el comprador, mide igual en las dos. */
+        var escala = Math.max(bancoTu + bolsilloTu, bancoEl + bolsilloEl, 1);
         function pintarBarra(suf, banco, bolsillo) {
-          var tot = banco + bolsillo;
-          if (tot <= 0) tot = 1;
-          $('cpBarBanco' + suf).style.width = (banco / tot * 100) + '%';
-          $('cpBarBolsillo' + suf).style.width = (bolsillo / tot * 100) + '%';
+          $('cpBarBanco' + suf).style.width = (banco / escala * 100) + '%';
+          $('cpBarBolsillo' + suf).style.width = (bolsillo / escala * 100) + '%';
           $('cpBanco' + suf).textContent = eur.format(banco);
           $('cpBolsillo' + suf).textContent = eur.format(bolsillo);
+          $('cpMesa' + suf).textContent = eur.format(banco + bolsillo);
         }
         pintarBarra('Tu', bancoTu, bolsilloTu);
         pintarBarra('El', bancoEl, bolsilloEl);
