@@ -862,6 +862,35 @@
     }
     .cp-veredicto span { font-size: 14.5px; flex: 1 1 240px; line-height: 1.5; color: #DCE6F2; }
 
+    .comprador .lado-n {
+      flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px;
+      border-radius: 50%; background: var(--azul); color: #fff; font: 600 17px var(--body);
+    }
+    .card.comprador.paso:not(:last-child)::after { background: var(--azul-linea); }
+
+    /* Barras: de dónde sale cada euro que pone el comprador */
+    .cp-barra {
+      height: 30px; border-radius: 8px; overflow: hidden; display: flex;
+      background: var(--azul-linea); margin: 16px 0 10px;
+    }
+    .cp-seg { height: 100%; transition: width .3s ease; }
+    .cp-seg.banco { background: #7C9BC7; }
+    .cp-seg.bolsillo { background: var(--azul-osc); }
+    .cp-barra-leyenda { display: grid; gap: 7px; font-size: 13px; }
+    .cp-barra-leyenda div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .cp-barra-leyenda span { color: #5C6B7D; display: flex; align-items: center; gap: 7px; }
+    .cp-barra-leyenda b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .cp-barra-leyenda i {
+      width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; display: inline-block;
+    }
+    .cp-quien {
+      margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+      background: var(--azul-suave); font-size: 13.5px; line-height: 1.5; color: var(--azul-osc);
+    }
+    .cp-caja.gana .cp-quien { background: rgba(47,107,79,.09); color: #245440; }
+    .cp-caja.pierde .cp-quien { background: rgba(168,69,58,.08); color: #8C3A30; }
+    .cp-quien b { font-weight: 600; }
+
     .comprador .tip { background: var(--papel); border-left-color: var(--azul); }
     .comprador .tip.alerta { background: #FFF6E8; border-left-color: #D99A3C; }
     .comprador details.extras { border-top-color: var(--azul-linea); }
@@ -892,8 +921,8 @@
       <nav class="guia" aria-label="Pasos de la calculadora">
         <a href="#paso-precio"><span>1</span>El precio</a>
         <a href="#paso-agencia"><span>2</span>La agencia</a>
-        <a href="#fiscal"><span>3</span>Impuestos</a>
-        <a href="#comprador"><span>4</span>El comprador</a>
+        <a href="#comprador"><span>3</span>El comprador</a>
+        <a href="#fiscal"><span>4</span>Impuestos</a>
         <a href="#resumen" class="guia-fin"><span>=</span>Lo que te queda</a>
       </nav>
     </header>
@@ -1045,9 +1074,207 @@
           </div>
         </section>
 
+        <!-- ═══ EL OTRO LADO DE LA MESA: EL COMPRADOR ═══ -->
+        <section class="card paso comprador" id="comprador">
+          <span class="lado-et">El otro lado de la mesa</span>
+          <div class="lado-cab">
+            <span class="lado-n" aria-hidden="true">3</span>
+            <h2>Cuánto dinero necesita el comprador</h2>
+          </div>
+          <p class="ayuda">Tu piso no se vende por lo que vale, se vende por lo que alguien puede pagar.
+            Y lo que puede pagar no depende de su sueldo, sino del dinero que tiene ahorrado: el banco
+            financia el piso, pero no financia ni los impuestos ni los honorarios.</p>
+
+          <div class="dos">
+            <div class="campo">
+              <label for="ltv">Lo que le financia el banco</label>
+              <div class="input">
+                <input class="pct" id="ltv" type="number" inputmode="decimal" min="0" max="100" step="1"
+                  value="80">
+                <span class="simbolo der">%</span>
+              </div>
+              <div class="slider">
+                <input type="range" id="ltvR" min="0" max="100" step="5" value="80"
+                  aria-label="Porcentaje del precio que financia el banco">
+                <div class="topes"><span>0 % · al contado</span><span>100 %</span></div>
+              </div>
+              <p class="pista">Lo habitual es el 80 % del precio de compra o de la tasación, la menor de
+                las dos. El resto lo pone el comprador de su bolsillo.</p>
+            </div>
+
+            <div class="campo">
+              <label for="perfilItp">Quién compra (decide el ITP)</label>
+              <div class="input">
+                <select id="perfilItp">
+                  <option value="general">General · 10-13 %</option>
+                  <option value="joven">Joven, 35 o menos · 5 %</option>
+                  <option value="familia">Familia numerosa · 5 %</option>
+                  <option value="discapacidad">Discapacidad 65 % · 5 %</option>
+                  <option value="vpo">Protección oficial · 7 %</option>
+                </select>
+              </div>
+              <p class="pista" id="pistaItp">Tipos de Cataluña. El general va por tramos: 10 % hasta
+                600.000 €, luego 11 %, 12 % y 13 %. Los reducidos del 5 % y el 7 % exigen vivienda
+                habitual y una base imponible familiar de 36.000 € o menos, y el de familia numerosa
+                vale también para la monoparental.</p>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label for="honComprador">Honorarios que la agencia le cobra a él</label>
+            <div class="input">
+              <input class="pct" id="honComprador" type="number" inputmode="decimal" min="0" max="12"
+                step="0.1" value="3">
+              <span class="simbolo der">%</span>
+            </div>
+            <div class="slider">
+              <input type="range" id="honCompradorR" min="0" max="12" step="0.1" value="3"
+                aria-label="Porcentaje de honorarios que la agencia cobra al comprador">
+              <div class="topes"><span>0 % · no le cobran</span><span>12 %</span></div>
+            </div>
+            <p class="pista">Más el 21 % de IVA, igual que los tuyos. Es el número que te venden como
+              «a ti no te cuesta nada».</p>
+          </div>
+
+          <!-- Lo que necesita tener ahorrado -->
+          <div class="cp-res">
+            <div class="cp-lineas">
+              <div class="linea"><span>Precio de tu piso</span><b id="cpPrecio">0 €</b></div>
+              <div class="linea"><span id="cpEntradaEt">Entrada que no cubre el banco</span><b id="cpEntrada">0 €</b></div>
+              <div class="linea"><span id="cpItpEt">ITP</span><b id="cpItp">0 €</b></div>
+              <div class="linea"><span>Notaría, registro, gestoría y tasación</span><b id="cpGastos">0 €</b></div>
+              <div class="linea" id="cpFilaHon"><span id="cpHonEt">Honorarios de agencia con IVA</span><b id="cpHon">0 €</b></div>
+              <div class="linea fuerte"><span>Tiene que tener ahorrado</span><b id="cpTotalLinea">0 €</b></div>
+            </div>
+            <div class="cp-total">
+              <span class="cp-total-et">Dinero encima de la mesa</span>
+              <span class="cp-total-num" id="cpTotal">0 €</span>
+              <span class="cp-total-pie" id="cpTotalPie">—</span>
+            </div>
+          </div>
+
+          <div id="cpAvisos"></div>
+
+          <!-- El careo -->
+          <div class="cp-careo">
+            <p class="cp-careo-tit">¿Los honorarios dentro del precio o aparte?</p>
+            <p class="cp-careo-sub">El mismo comprador, con el mismo dinero ahorrado y el mismo banco.
+              Lo único que cambia es si la comisión va metida en el precio que te paga a ti, o si se la
+              cobran a él por separado. Mira quién pone el dinero en cada caso.</p>
+
+            <div class="cp-dos">
+              <div class="cp-caja" id="cpCajaTu">
+                <span class="cp-caja-et">Dentro del precio · los pagas tú</span>
+                <span class="cp-caja-num" id="cpIngresoTu">0 €</span>
+                <span class="cp-caja-pie" id="cpPieTu">—</span>
+
+                <div class="cp-barra" aria-hidden="true">
+                  <div class="cp-seg banco" id="cpBarBancoTu"></div>
+                  <div class="cp-seg bolsillo" id="cpBarBolsilloTu"></div>
+                </div>
+                <div class="cp-barra-leyenda">
+                  <div><span><i style="background:#7C9BC7"></i>Lo pone el banco</span><b id="cpBancoTu">0 €</b></div>
+                  <div><span><i style="background:var(--azul-osc)"></i>Lo pone él de su bolsillo</span><b id="cpBolsilloTu">0 €</b></div>
+                </div>
+
+                <div class="cp-quien" id="cpQuienTu">—</div>
+
+                <div class="cp-caja-desglose">
+                  <div class="linea"><span>Te compra por</span><b id="cpPrecioTu">0 €</b></div>
+                  <div class="linea"><span id="cpHonTuEt">Tus honorarios con IVA</span><b id="cpHonTu">0 €</b></div>
+                </div>
+              </div>
+
+              <div class="cp-caja" id="cpCajaEl">
+                <span class="cp-caja-et">Aparte · los paga él</span>
+                <span class="cp-caja-num" id="cpIngresoEl">0 €</span>
+                <span class="cp-caja-pie" id="cpPieEl">—</span>
+
+                <div class="cp-barra" aria-hidden="true">
+                  <div class="cp-seg banco" id="cpBarBancoEl"></div>
+                  <div class="cp-seg bolsillo" id="cpBarBolsilloEl"></div>
+                </div>
+                <div class="cp-barra-leyenda">
+                  <div><span><i style="background:#7C9BC7"></i>Lo pone el banco</span><b id="cpBancoEl">0 €</b></div>
+                  <div><span><i style="background:var(--azul-osc)"></i>Lo pone él de su bolsillo</span><b id="cpBolsilloEl">0 €</b></div>
+                </div>
+
+                <div class="cp-quien" id="cpQuienEl">—</div>
+
+                <div class="cp-caja-desglose">
+                  <div class="linea"><span>Te compra por</span><b id="cpPrecioEl">0 €</b></div>
+                  <div class="linea"><span>Honorarios que paga él</span><b id="cpHonElPaga">0 €</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cp-veredicto" id="cpVeredicto">
+              <b id="cpVerNum">0 €</b>
+              <span id="cpVerTxt">—</span>
+            </div>
+          </div>
+
+          <div id="cpConsejos"></div>
+
+          <details class="extras">
+            <summary>Afinar los gastos del comprador</summary>
+            <div class="cuerpo">
+              <p class="pista" style="margin-bottom:16px">Desde la Ley 5/2019, los gastos de constituir la
+                hipoteca (notaría, registro, gestoría y el impuesto de actos jurídicos documentados) los
+                paga el banco. Al comprador solo le queda la tasación y, si la pide, la copia de la
+                escritura del préstamo.</p>
+
+              <div class="dos">
+                <div class="campo">
+                  <label for="cNotaria">Notaría de la compraventa</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cNotaria" type="number" inputmode="numeric" min="0" step="50" value="900">
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cRegistro">Registro de la propiedad</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cRegistro" type="number" inputmode="numeric" min="0" step="50" value="600">
+                  </div>
+                </div>
+              </div>
+
+              <div class="dos">
+                <div class="campo">
+                  <label for="cGestoria">Gestoría de la compraventa</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cGestoria" type="number" inputmode="numeric" min="0" step="50" value="400">
+                  </div>
+                </div>
+                <div class="campo">
+                  <label for="cTasacion">Tasación para el banco</label>
+                  <div class="input">
+                    <span class="simbolo">€</span>
+                    <input id="cTasacion" type="number" inputmode="numeric" min="0" step="25" value="350">
+                  </div>
+                </div>
+              </div>
+
+              <div class="campo">
+                <label for="ahorros">Ahorros del comprador</label>
+                <div class="input">
+                  <span class="simbolo">€</span>
+                  <input id="ahorros" type="number" inputmode="numeric" min="0" step="1000"
+                    placeholder="Justo lo que necesita para tu precio">
+                </div>
+                <p class="pista">Si lo dejas vacío, uso el comprador que llega justo a tu precio cuando
+                  nadie le cobra honorarios. Escribe otra cifra para ver qué pasa con un comprador con
+                  más o menos fondo.</p>
+              </div>
+            </div>
+          </details>
+        </section>
         <!-- ═══ IMPUESTOS Y GASTOS DE LA VENTA ═══ -->
         <section class="card paso" id="fiscal">
-          <div class="paso-cab"><span class="paso-n" aria-hidden="true">3</span><h2>Hacienda, el ayuntamiento y los gastos</h2></div>
+          <div class="paso-cab"><span class="paso-n" aria-hidden="true">4</span><h2>Hacienda, el ayuntamiento y los gastos</h2></div>
           <p class="ayuda">Aquí es donde suele estar el recorte grande, y casi nadie lo calcula antes de
             vender. Rellena lo que sepas: lo que dejes en blanco simplemente no se cuenta.</p>
 
@@ -1305,182 +1532,6 @@
           </details>
         </section>
 
-        <!-- ═══ EL OTRO LADO DE LA MESA: EL COMPRADOR ═══ -->
-        <section class="card comprador" id="comprador">
-          <span class="lado-et">El otro lado de la mesa</span>
-          <div class="lado-cab">
-            <span class="lado-ico" aria-hidden="true">
-              <svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M10 21v-5h4v5"/></svg>
-            </span>
-            <h2>Cuánto dinero necesita el comprador</h2>
-          </div>
-          <p class="ayuda">Tu piso no se vende por lo que vale, se vende por lo que alguien puede pagar.
-            Y lo que puede pagar no depende de su sueldo, sino del dinero que tiene ahorrado: el banco
-            financia el piso, pero no financia ni los impuestos ni los honorarios.</p>
-
-          <div class="dos">
-            <div class="campo">
-              <label for="ltv">Lo que le financia el banco</label>
-              <div class="input">
-                <input class="pct" id="ltv" type="number" inputmode="decimal" min="0" max="100" step="1"
-                  value="80">
-                <span class="simbolo der">%</span>
-              </div>
-              <div class="slider">
-                <input type="range" id="ltvR" min="0" max="100" step="5" value="80"
-                  aria-label="Porcentaje del precio que financia el banco">
-                <div class="topes"><span>0 % · al contado</span><span>100 %</span></div>
-              </div>
-              <p class="pista">Lo habitual es el 80 % del precio de compra o de la tasación, la menor de
-                las dos. El resto lo pone el comprador de su bolsillo.</p>
-            </div>
-
-            <div class="campo">
-              <label for="perfilItp">Quién compra (decide el ITP)</label>
-              <div class="input">
-                <select id="perfilItp">
-                  <option value="general">General · 10-13 %</option>
-                  <option value="joven">Joven, 35 o menos · 5 %</option>
-                  <option value="familia">Familia numerosa · 5 %</option>
-                  <option value="discapacidad">Discapacidad 65 % · 5 %</option>
-                  <option value="vpo">Protección oficial · 7 %</option>
-                </select>
-              </div>
-              <p class="pista" id="pistaItp">Tipos de Cataluña. El general va por tramos: 10 % hasta
-                600.000 €, luego 11 %, 12 % y 13 %. Los reducidos del 5 % y el 7 % exigen vivienda
-                habitual y una base imponible familiar de 36.000 € o menos, y el de familia numerosa
-                vale también para la monoparental.</p>
-            </div>
-          </div>
-
-          <div class="campo">
-            <label for="honComprador">Honorarios que la agencia le cobra a él</label>
-            <div class="input">
-              <input class="pct" id="honComprador" type="number" inputmode="decimal" min="0" max="12"
-                step="0.1" value="3">
-              <span class="simbolo der">%</span>
-            </div>
-            <div class="slider">
-              <input type="range" id="honCompradorR" min="0" max="12" step="0.1" value="3"
-                aria-label="Porcentaje de honorarios que la agencia cobra al comprador">
-              <div class="topes"><span>0 % · no le cobran</span><span>12 %</span></div>
-            </div>
-            <p class="pista">Más el 21 % de IVA, igual que los tuyos. Es el número que te venden como
-              «a ti no te cuesta nada».</p>
-          </div>
-
-          <!-- Lo que necesita tener ahorrado -->
-          <div class="cp-res">
-            <div class="cp-lineas">
-              <div class="linea"><span>Precio de tu piso</span><b id="cpPrecio">0 €</b></div>
-              <div class="linea"><span id="cpEntradaEt">Entrada que no cubre el banco</span><b id="cpEntrada">0 €</b></div>
-              <div class="linea"><span id="cpItpEt">ITP</span><b id="cpItp">0 €</b></div>
-              <div class="linea"><span>Notaría, registro, gestoría y tasación</span><b id="cpGastos">0 €</b></div>
-              <div class="linea" id="cpFilaHon"><span id="cpHonEt">Honorarios de agencia con IVA</span><b id="cpHon">0 €</b></div>
-              <div class="linea fuerte"><span>Tiene que tener ahorrado</span><b id="cpTotalLinea">0 €</b></div>
-            </div>
-            <div class="cp-total">
-              <span class="cp-total-et">Dinero encima de la mesa</span>
-              <span class="cp-total-num" id="cpTotal">0 €</span>
-              <span class="cp-total-pie" id="cpTotalPie">—</span>
-            </div>
-          </div>
-
-          <div id="cpAvisos"></div>
-
-          <!-- El careo -->
-          <div class="cp-careo">
-            <p class="cp-careo-tit">Entonces, ¿quién sale ganando si los honorarios se los cobran a él?</p>
-            <p class="cp-careo-sub">Mismo comprador, mismos ahorros, mismo banco. Lo único que cambia es
-              a quién le pasa la factura la agencia. A la izquierda, la cuenta que te hacen creer; a la
-              derecha, la que acaba pasando.</p>
-
-            <div class="cp-dos">
-              <div class="cp-caja" id="cpCajaTu">
-                <span class="cp-caja-et">Los honorarios los pagas tú</span>
-                <span class="cp-caja-num" id="cpIngresoTu">0 €</span>
-                <span class="cp-caja-pie" id="cpPieTu">—</span>
-                <div class="cp-caja-desglose">
-                  <div class="linea"><span>Te compra por</span><b id="cpPrecioTu">0 €</b></div>
-                  <div class="linea"><span id="cpHonTuEt">Tus honorarios con IVA</span><b id="cpHonTu">0 €</b></div>
-                </div>
-              </div>
-
-              <div class="cp-caja" id="cpCajaEl">
-                <span class="cp-caja-et">Los honorarios los paga él</span>
-                <span class="cp-caja-num" id="cpIngresoEl">0 €</span>
-                <span class="cp-caja-pie" id="cpPieEl">—</span>
-                <div class="cp-caja-desglose">
-                  <div class="linea"><span>Te compra por</span><b id="cpPrecioEl">0 €</b></div>
-                  <div class="linea"><span>Tus honorarios</span><b>0 €</b></div>
-                </div>
-              </div>
-            </div>
-
-            <div class="cp-veredicto" id="cpVeredicto">
-              <b id="cpVerNum">0 €</b>
-              <span id="cpVerTxt">—</span>
-            </div>
-          </div>
-
-          <div id="cpConsejos"></div>
-
-          <details class="extras">
-            <summary>Afinar los gastos del comprador</summary>
-            <div class="cuerpo">
-              <p class="pista" style="margin-bottom:16px">Desde la Ley 5/2019, los gastos de constituir la
-                hipoteca (notaría, registro, gestoría y el impuesto de actos jurídicos documentados) los
-                paga el banco. Al comprador solo le queda la tasación y, si la pide, la copia de la
-                escritura del préstamo.</p>
-
-              <div class="dos">
-                <div class="campo">
-                  <label for="cNotaria">Notaría de la compraventa</label>
-                  <div class="input">
-                    <span class="simbolo">€</span>
-                    <input id="cNotaria" type="number" inputmode="numeric" min="0" step="50" value="900">
-                  </div>
-                </div>
-                <div class="campo">
-                  <label for="cRegistro">Registro de la propiedad</label>
-                  <div class="input">
-                    <span class="simbolo">€</span>
-                    <input id="cRegistro" type="number" inputmode="numeric" min="0" step="50" value="600">
-                  </div>
-                </div>
-              </div>
-
-              <div class="dos">
-                <div class="campo">
-                  <label for="cGestoria">Gestoría de la compraventa</label>
-                  <div class="input">
-                    <span class="simbolo">€</span>
-                    <input id="cGestoria" type="number" inputmode="numeric" min="0" step="50" value="400">
-                  </div>
-                </div>
-                <div class="campo">
-                  <label for="cTasacion">Tasación para el banco</label>
-                  <div class="input">
-                    <span class="simbolo">€</span>
-                    <input id="cTasacion" type="number" inputmode="numeric" min="0" step="25" value="350">
-                  </div>
-                </div>
-              </div>
-
-              <div class="campo">
-                <label for="ahorros">Ahorros del comprador</label>
-                <div class="input">
-                  <span class="simbolo">€</span>
-                  <input id="ahorros" type="number" inputmode="numeric" min="0" step="1000"
-                    placeholder="Justo lo que necesita para tu precio">
-                </div>
-                <p class="pista">Si lo dejas vacío, uso el comprador que llega justo a tu precio cuando
-                  nadie le cobra honorarios. Escribe otra cifra para ver qué pasa con un comprador con
-                  más o menos fondo.</p>
-              </div>
-            </div>
-          </details>
-        </section>
       </main>
 
       <!-- ═══ LATERAL ═══ -->
@@ -2343,6 +2394,39 @@
         $('cpIngresoEl').textContent = eur.format(ingresoEl);
         $('cpPieEl').textContent = 'es lo que te llega antes de impuestos';
 
+        /* ── De dónde sale cada euro que pone el comprador ──
+           El banco financia un porcentaje del PRECIO. Lo que va
+           dentro del precio lo financia en esa misma proporción;
+           lo que se cobra aparte sale entero de sus ahorros.       */
+        var honElPaga = precioEl * tasaHon / 100;
+        var bancoTu = precioTu * ltv / 100;
+        var bolsilloTu = (precioTu - bancoTu) + itp(precioTu, perfil) + gastos;
+        var bancoEl = precioEl * ltv / 100;
+        var bolsilloEl = (precioEl - bancoEl) + itp(precioEl, perfil) + gastos + honElPaga;
+
+        function pintarBarra(suf, banco, bolsillo) {
+          var tot = banco + bolsillo;
+          if (tot <= 0) tot = 1;
+          $('cpBarBanco' + suf).style.width = (banco / tot * 100) + '%';
+          $('cpBarBolsillo' + suf).style.width = (bolsillo / tot * 100) + '%';
+          $('cpBanco' + suf).textContent = eur.format(banco);
+          $('cpBolsillo' + suf).textContent = eur.format(bolsillo);
+        }
+        pintarBarra('Tu', bancoTu, bolsilloTu);
+        pintarBarra('El', bancoEl, bolsilloEl);
+
+        $('cpHonElPaga').textContent = eur.format(honElPaga);
+
+        /* La frase que lo explica todo: cuánto de la comisión acaba
+           pagando el banco en cada caso. */
+        var bancoPagaComision = escTu.total * ltv / 100;
+        $('cpQuienTu').innerHTML = tasaHon > 0
+          ? 'De tu comisión, el banco pone <b>' + eur.format(bancoPagaComision) + '</b>, porque va dentro ' +
+            'del precio que financia.'
+          : 'La comisión va dentro del precio, así que el banco financia su parte.';
+        $('cpQuienEl').innerHTML = 'De su comisión, el banco pone <b>0 €</b>. La paga él entera, en efectivo, ' +
+          'el día de la firma.';
+
         var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
         if (tasaHon <= 0) {
           /* Sin honorarios al comprador no hay nada que comparar:
@@ -2376,10 +2460,11 @@
 
         if (honReal > 100 && caida > 0) {
           var mult = caida / honReal;
-          c.push(['', '⚖️', 'Cada euro de honorarios le quita ' + mult.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' € a tu precio',
-            'El banco financia el piso, pero no los honorarios ni los impuestos: eso sale entero de sus ahorros. ' +
-            'Por eso ' + eur.format(honReal) + ' de comisión no le restan ' + eur.format(honReal) +
-            ' a lo que puede pagarte, sino ' + eur.format(caida) + '.']);
+          c.push(['', '⚖️', 'Cada euro de comisión aparte le quita ' + mult.toLocaleString('es-ES', { maximumFractionDigits: 1 }) + ' € a tu precio',
+            'Dentro del precio, el banco financia su parte de la comisión. Aparte, no financia ni un euro: ' +
+            'sale toda de los ahorros del comprador, que es justo lo que le limita el precio. Por eso ' +
+            eur.format(honReal) + ' de comisión no te restan ' + eur.format(honReal) + ', sino ' +
+            eur.format(caida) + '.']);
         }
 
         if (ltv >= 95) {
