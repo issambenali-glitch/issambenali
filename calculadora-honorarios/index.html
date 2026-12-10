@@ -890,6 +890,10 @@
     .cp-barra-leyenda i {
       width: 11px; height: 11px; border-radius: 3px; flex-shrink: 0; display: inline-block;
     }
+    .cp-caja.apagada { border-style: dashed; background: var(--papel); }
+    .cp-caja.apagada .cp-caja-num { color: var(--gris-400); font-size: 24px; }
+    .cp-caja.apagada .cp-barra { opacity: .5; }
+
     .cp-quien {
       margin-top: 12px; padding: 12px 14px; border-radius: 11px;
       background: var(--azul-suave); font-size: 13.5px; line-height: 1.5; color: var(--azul-osc);
@@ -2441,12 +2445,25 @@
 
         var cajaTu = $('cpCajaTu'), cajaEl = $('cpCajaEl');
         if (tasaHon <= 0) {
-          /* Sin honorarios al comprador no hay nada que comparar:
-             la caja de la derecha sería una agencia que trabaja gratis. */
-          cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja';
+          /* Con un 0 % la columna de la derecha no es otra forma de
+             cobrar: es una agencia que no cobra a nadie. Comparar con
+             eso daría una diferencia falsa, así que la apago entera. */
+          cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja apagada';
+          $('cpIngresoEl').textContent = '—';
+          $('cpPieEl').textContent = 'no hay nada que comparar';
+          $('cpPrecioEl').textContent = '—';
+          $('cpHonElPaga').textContent = '—';
+          $('cpMesaEl').textContent = '—';
+          $('cpBancoEl').textContent = '—';
+          $('cpBolsilloEl').textContent = '—';
+          $('cpBarBancoEl').style.width = '0%';
+          $('cpBarBolsilloEl').style.width = '0%';
+          $('cpQuienEl').innerHTML = 'Sube arriba el porcentaje que la agencia le cobraría a él. ' +
+            'Con un <b>0 %</b> esta columna sería una agencia que no cobra a nadie, que no es otra ' +
+            'forma de cobrar sino ninguna.';
           $('cpVerNum').textContent = '—';
-          $('cpVerTxt').textContent = 'Pon arriba el porcentaje que la agencia le cobraría a él y verás ' +
-            'la comparación. Con un 0 % la caja de la derecha sería una agencia que trabaja gratis.';
+          $('cpVerTxt').textContent = 'Para comparar, la agencia tiene que cobrar algo en los dos lados. ' +
+            'Mueve el deslizador de honorarios al comprador.';
         } else if (Math.abs(dif) < 1 || precio <= 0) {
           cajaTu.className = 'cp-caja'; cajaEl.className = 'cp-caja';
           $('cpVerNum').textContent = eur.format(0);
